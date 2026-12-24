@@ -1,0 +1,66 @@
+import { format } from 'date-fns';
+import { Mic, Moon, Plus, Sun } from 'lucide-react';
+import type { ResolvedTheme } from '../../lib/constants';
+
+interface TopBarProps {
+  readonly resolvedTheme: ResolvedTheme;
+  readonly onToggleTheme: () => void;
+  readonly onAddStub: () => void;
+  readonly onMicStub: () => void;
+}
+
+export function TopBar({ resolvedTheme, onToggleTheme, onAddStub, onMicStub }: TopBarProps) {
+  const formattedDate = format(new Date(), 'EEE, MMM d');
+  const nextThemeLabel = resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+
+  return (
+    <header className="sticky top-0 z-20 hidden h-[56px] items-center justify-between gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-6 md:flex lg:px-8">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="tnum whitespace-nowrap text-[13px] leading-[18px] font-medium text-[var(--text-primary)]">
+          {formattedDate}
+        </span>
+        <span
+          title="Semester countdown appears once term dates are configured"
+          className="inline-flex h-7 items-center whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[12px] leading-[16px] font-medium text-[var(--text-secondary)]"
+        >
+          Semester unset
+        </span>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={onAddStub}
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[var(--accent-button)] px-3 text-[13px] leading-[18px] font-medium text-[var(--accent-on-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--accent-button-hover)]"
+        >
+          <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>Add</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onMicStub}
+          aria-label="Voice command"
+          title="Voice command"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)]"
+        >
+          <Mic size={16} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={nextThemeLabel}
+          title={nextThemeLabel}
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)]"
+        >
+          {resolvedTheme === 'dark' ? (
+            <Sun size={16} strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <Moon size={16} strokeWidth={1.75} aria-hidden="true" />
+          )}
+        </button>
+      </div>
+    </header>
+  );
+}

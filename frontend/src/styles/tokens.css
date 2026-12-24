@@ -1,0 +1,171 @@
+/* ============================================================================
+   Sankalpa — Locked Design System Tokens (Zero AI Slop · Tailwind v4)
+   Matches 02_DESIGN_SYSTEM.md verbatim. Import first in frontend/src/index.css.
+   ============================================================================ */
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", SFMono-Regular, monospace;
+
+  /* Lock Tailwind radii to 6px / 8px / 9999px */
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-full: 9999px;
+}
+
+:root,
+[data-theme="dark"] {
+  /* Surfaces */
+  --bg-canvas: #0d0e10;
+  --bg-panel: #15171a;
+  --bg-recessed: #1b1e23;
+  --bg-nav-mobile: rgba(21, 23, 26, 0.92);
+
+  /* Borders (1px crisp hairlines) */
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(255, 255, 255, 0.16);
+
+  /* Text Hierarchy */
+  --text-primary: #f2f2f0;
+  --text-secondary: #9a9da3;
+  --text-muted: #5e626a;
+
+  /* Functional Accent (Default: Forest Teal; button fill darkened for WCAG contrast) */
+  --accent: #1f9d78;
+  --accent-button: #178266;
+  --accent-button-hover: #146f57;
+  --accent-on-primary: #ffffff;
+  --accent-soft: rgba(31, 157, 120, 0.12);
+
+  /* Semantic Status (Muted — Never Neon) */
+  --status-growing: #1f9d78;
+  --status-growing-soft: rgba(31, 157, 120, 0.12);
+  --status-steady: #9a9da3;
+  --status-steady-soft: rgba(154, 157, 163, 0.12);
+  --status-slipping: #d99b26;
+  --status-slipping-soft: rgba(217, 155, 38, 0.14);
+  --status-ignored: #c9524b;
+  --status-ignored-soft: rgba(201, 82, 75, 0.12);
+
+  /* Curated Zero-Purple 8-Color Domain Palette (Dots & 2px Left Bars ONLY) */
+  --domain-slate: #5b84b1;
+  --domain-sage: #4e9a7a;
+  --domain-terracotta: #c47a53;
+  --domain-olive: #7e9a54;
+  --domain-ochre: #c49b4b;
+  --domain-steel: #6b8fa3;
+  --domain-moss: #5c8d73;
+  --domain-clay: #a96b6b;
+
+  /* Elevation (Overlays only) */
+  --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  /* Motion */
+  --ease-crisp: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-sheet: 150ms;
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f7f6f3;
+  --bg-panel: #ffffff;
+  --bg-recessed: #efece6;
+  --bg-nav-mobile: rgba(255, 255, 255, 0.92);
+
+  --border-hairline: #e5e4df;
+  --border-focus: #c9c7bf;
+
+  --text-primary: #141517;
+  --text-secondary: #5c6068;
+  --text-muted: #8e939c;
+
+  --status-steady: #5c6068;
+  --status-steady-soft: rgba(92, 96, 104, 0.12);
+
+  --shadow-modal: 0 16px 48px rgba(20, 21, 23, 0.12);
+  --shadow-toast: 0 8px 24px rgba(20, 21, 23, 0.1);
+
+  color-scheme: light;
+}
+
+/* Optional Signal Amber Accent Override */
+[data-accent="amber"] {
+  --accent: #e5a00d;
+  --accent-button: #c78806;
+  --accent-button-hover: #b07805;
+  --accent-on-primary: #141517;
+  --accent-soft: rgba(229, 160, 13, 0.14);
+}
+
+/* Base Reset & Android WebView Hardening */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-color: var(--border-hairline);
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overscroll-behavior-y: none;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+@supports not (height: 100dvh) {
+  html, body, #root {
+    min-height: 100vh;
+  }
+}
+
+/* Mandatory Tabular Numbers Utility */
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Safe-Area Helpers for Capacitor Android */
+.pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pb-mobile-page { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+
+/* Sole Permitted Pulse: 6px Live Recording Dot */
+@keyframes sankalpa-rec-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.rec-dot-pulse {
+  animation: sankalpa-rec-pulse 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .rec-dot-pulse {
+    animation: none;
+    opacity: 1;
+  }
+}

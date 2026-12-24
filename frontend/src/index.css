@@ -1,0 +1,19 @@
+@import "./styles/tokens.css";
+
+/* Sole permitted translucent blur surface: mobile bottom nav bar (02 §1.1, 00 §3 #3) */
+.mobile-bottom-nav {
+  background-color: var(--bg-nav-mobile);
+  -webkit-backdrop-filter: saturate(180%) blur(8px);
+  backdrop-filter: saturate(180%) blur(8px);
+}
+
+/* Unlayered helpers because verbatim tokens.css sets unlayered border-color on * */
+.surface-border-focus {
+  border-color: var(--border-focus);
+}
+
+@media (hover: hover) {
+  .hover-surface-border-focus:hover {
+    border-color: var(--border-focus);
+  }
+}
