@@ -563,25 +563,25 @@ LANGUAGE plpgsql AS $$
 DECLARE n BIGINT;
 BEGIN
   DELETE FROM public.time_sessions WHERE archived_at IS NOT NULL AND archived_at < now() - interval '7 days';
-  GET DIAGNOSTICS n = ROW_COUNT; RETURN NEXT 'time_sessions', n;
+  GET DIAGNOSTICS deleted_count = ROW_COUNT; table_name := 'time_sessions'; RETURN NEXT;
 
   DELETE FROM public.tasks WHERE archived_at IS NOT NULL AND archived_at < now() - interval '7 days';
-  GET DIAGNOSTICS n = ROW_COUNT; RETURN NEXT 'tasks', n;
+  GET DIAGNOSTICS deleted_count = ROW_COUNT; table_name := 'tasks'; RETURN NEXT;
 
   DELETE FROM public.schedule_blocks WHERE archived_at IS NOT NULL AND archived_at < now() - interval '7 days';
-  GET DIAGNOSTICS n = ROW_COUNT; RETURN NEXT 'schedule_blocks', n;
+  GET DIAGNOSTICS deleted_count = ROW_COUNT; table_name := 'schedule_blocks'; RETURN NEXT;
 
   DELETE FROM public.goals WHERE archived_at IS NOT NULL AND archived_at < now() - interval '7 days';
-  GET DIAGNOSTICS n = ROW_COUNT; RETURN NEXT 'goals', n;
+  GET DIAGNOSTICS deleted_count = ROW_COUNT; table_name := 'goals'; RETURN NEXT;
 
   DELETE FROM public.trackers WHERE archived_at IS NOT NULL AND archived_at < now() - interval '7 days';
-  GET DIAGNOSTICS n = ROW_COUNT; RETURN NEXT 'trackers', n;
+  GET DIAGNOSTICS deleted_count = ROW_COUNT; table_name := 'trackers'; RETURN NEXT;
 
   DELETE FROM public.pipeline_items WHERE archived_at IS NOT NULL AND archived_at < now() - interval '7 days';
-  GET DIAGNOSTICS n = ROW_COUNT; RETURN NEXT 'pipeline_items', n;
+  GET DIAGNOSTICS deleted_count = ROW_COUNT; table_name := 'pipeline_items'; RETURN NEXT;
 
   DELETE FROM public.domains WHERE archived_at IS NOT NULL AND archived_at < now() - interval '7 days';
-  GET DIAGNOSTICS n = ROW_COUNT; RETURN NEXT 'domains', n;
+  GET DIAGNOSTICS deleted_count = ROW_COUNT; table_name := 'domains'; RETURN NEXT;
 END;
 $$;
 
