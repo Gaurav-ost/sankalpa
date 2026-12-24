@@ -1,6 +1,6 @@
 # 00 — AGENT RULES: Hard Engineering Laws for Google Antigravity
 
-> **Project:** Cadence (`com.gaurav.cadence`) — Personal Life Planner, Task Tracker, Focus Logger & Progress/Neglect Intelligence App.
+> **Project:** Sankalpa (`com.gaurav.sankalpa`) — Personal Life Planner, Task Tracker, Focus Logger & Progress/Neglect Intelligence App.
 > **Authority:** These rules OVERRIDE any default, habit, or assumption that conflicts with them. Any violation fails the current build phase and MUST be fixed before advancing.
 > **Reading Order:** Read `00_AGENT_RULES.md` -> `01_PRD_PRODUCT_SPEC.md` -> `02_DESIGN_SYSTEM.md` -> `03_SCREEN_BLUEPRINTS.md` before writing application code. Read `04`–`08` at the phase boundaries defined in `09_BUILD_PLAYBOOK.md`.
 
@@ -24,7 +24,7 @@
 | AI SDK | `google-genai` (new official SDK — NEVER legacy `google-generativeai`) | Latest |
 | AI Models | `gemini-3.8-flash` (primary), `gemini-3.5-flash-lite` (fallback), `gemini-transcribe-1` (> 60s optional) | **HARD BAN on deprecated `gemini-2.5-flash`** |
 | Database | Supabase PostgreSQL (`public` schema, parameterized SQL via `asyncpg`) | Postgres 15+ |
-| Mobile Wrapper | Capacitor 8 (`com.gaurav.cadence`) | 8.x |
+| Mobile Wrapper | Capacitor 8 (`com.gaurav.sankalpa`) | 8.x |
 | Native Plugins | `@capacitor/local-notifications`, `@capacitor/haptics`, `@capacitor/status-bar`, `@capacitor/app`, `capacitor-voice-recorder` | Guarded by `isNative` web fallbacks |
 
 **Banned libraries:** Redux, MobX, Zustand, MUI, Chakra, Ant Design, styled-components, emotion, Prisma/SQLAlchemy ORM over raw SQL, GraphQL, Socket.io.
@@ -34,7 +34,7 @@
 ## 2. Monorepo Structure & Naming Conventions
 
 ```text
-cadence/
+sankalpa/
 ├── docs/blueprints/               # This 12-file pack (00..09 + starter/)
 ├── frontend/
 │   ├── capacitor.config.ts

@@ -1,5 +1,5 @@
 /* ============================================================================
-   Cadence — Locked Design System Tokens (Zero AI Slop · Tailwind v4)
+   Sankalpa — Locked Design System Tokens (Zero AI Slop · Tailwind v4)
    Matches 02_DESIGN_SYSTEM.md verbatim. Import first in frontend/src/index.css.
    ============================================================================ */
 
@@ -150,13 +150,13 @@ body,
 .pb-mobile-page { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 
 /* Sole Permitted Pulse: 6px Live Recording Dot */
-@keyframes cadence-rec-pulse {
+@keyframes sankalpa-rec-pulse {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; }
 }
 
 .rec-dot-pulse {
-  animation: cadence-rec-pulse 2s ease-in-out infinite;
+  animation: sankalpa-rec-pulse 2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

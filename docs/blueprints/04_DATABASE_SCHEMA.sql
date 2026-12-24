@@ -1,5 +1,5 @@
 -- ============================================================================
--- 04_DATABASE_SCHEMA.sql — Cadence (Life Planner) · Supabase PostgreSQL
+-- 04_DATABASE_SCHEMA.sql — Sankalpa (Life Planner) · Supabase PostgreSQL
 -- ============================================================================
 -- Complete, idempotent, executable migration combining:
 --   * user_settings (persistent semester countdown, timezone, defaults)

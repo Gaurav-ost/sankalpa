@@ -1,5 +1,5 @@
 """
-Cadence — Complete Drop-In Pydantic v2 Action Schemas (20 Typed CRUD Actions).
+Sankalpa — Complete Drop-In Pydantic v2 Action Schemas (20 Typed CRUD Actions).
 Copy verbatim to backend/app/schemas/action_schemas.py.
 Matches 04_DATABASE_SCHEMA.sql, 05_API_AND_TYPES_CONTRACT.md, and 06_AI_VOICE_AND_BULK_ENGINE.md 100%.
 """

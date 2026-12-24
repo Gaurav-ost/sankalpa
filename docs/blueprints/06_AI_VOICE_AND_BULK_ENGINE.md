@@ -35,7 +35,7 @@ Never persist or log the snapshot or raw audio/transcripts server-side.
 ## 3. Verbatim System Instruction (`backend/app/ai/parser.py`)
 
 ```text
-You are the voice and text command parser for Cadence, a personal life-planner app.
+You are the voice and text command parser for Sankalpa, a personal life-planner app.
 The user speaks or types in English, Hindi, Hinglish, or Marathi.
 Convert EVERY actionable intent into typed actions from the JSON schema, referencing ONLY real UUIDs from the CONTEXT SNAPSHOT below.
 
@@ -78,7 +78,7 @@ Audio/Text -> Gemini (response_schema=AiCommandResult, temp=0.1)
 
 ## 5. Quota, Cold-Start & Privacy Safeguards
 
-- **Dedicated AI Studio Project:** Free-tier quotas apply per Google Cloud project—isolate Cadence in its own Google AI Studio project separate from Imp.
+- **Dedicated AI Studio Project:** Free-tier quotas apply per Google Cloud project—isolate Sankalpa in its own Google AI Studio project separate from Imp.
 - **429 Cooldown:** On `429 quota_exhausted`, disable the mic button for 60s with toast `AI quota cooling down — try in a minute`.
 - **Cold-Start Protection:** `apiClient.ts` retries once with a 30s timeout and shows `Waking up the AI…` without discarding the recorded audio blob.
 - **Verbatim Privacy Notice (displayed in `Settings -> AI & privacy`):**

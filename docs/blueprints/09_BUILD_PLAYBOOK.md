@@ -14,7 +14,7 @@ Read completely before writing code:
 - docs/blueprints/03_SCREEN_BLUEPRINTS.md (§0, §7)
 - docs/blueprints/starter/tokens.css
 
-Scaffold the cadence/ monorepo:
+Scaffold the sankalpa/ monorepo:
 1. frontend/: React 19, Vite 6, TypeScript strict (strict, noUncheckedIndexedAccess,
    noUnusedLocals, noUnusedParameters, exactOptionalPropertyTypes), ESLint flat config,
    Tailwind CSS v4, @fontsource-variable/inter, @fontsource/jetbrains-mono (400/500/600),
@@ -23,7 +23,7 @@ Scaffold the cadence/ monorepo:
    and import it first in src/index.css. Add viewport-fit=cover and the inline pre-paint
    data-theme/data-accent script in index.html (zero white flash).
 3. Build AppShell per 03 §0:
-   - Desktop (>= 1024px): Fixed 240px sidebar (CADENCE., Pulse/Today/Domains/Schedule,
+   - Desktop (>= 1024px): Fixed 240px sidebar (SANKALPA., Pulse/Today/Domains/Schedule,
      dynamic domains placeholder, Settings/Trash) + 56px TopBar (date, semester pill stub,
      + Add stub, Mic stub, theme toggle).
    - Tablet (768–1023px): 64px icon rail, no bottom nav.
@@ -203,7 +203,7 @@ Read completely:
 - docs/blueprints/08_UI_QA_AND_ANTI_REGRESSION.md
 
 Build & harden:
-1. Initialize Capacitor 8 (com.gaurav.cadence, Cadence), capacitor.config.ts verbatim from
+1. Initialize Capacitor 8 (com.gaurav.sankalpa, Sankalpa), capacitor.config.ts verbatim from
    07 §1, AndroidManifest permissions (POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, RECORD_AUDIO,
    VIBRATE, AD_ID removed).
 2. Implement src/mobile/statusBar.ts, src/mobile/haptics.ts, native path of useVoiceRecorder,

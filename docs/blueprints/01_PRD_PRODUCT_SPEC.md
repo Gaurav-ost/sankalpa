@@ -1,7 +1,7 @@
 # 01 — PRD: Product Specification & Deterministic Logic
 
 ## 1. Product Vision
-**Cadence** (`com.gaurav.cadence`) is a unified personal **Life Planner, Task Tracker, Focus-Time Logger, and Progress/Neglect Intelligence App** for Web and Android (Capacitor 8). Built for an M.Sc. Computer Science (MCS) student and developer, it unifies academics, developer skill building, placements/exams, personal projects, health, and social presence in one calm, fast, high-signal system.
+**Sankalpa** (`com.gaurav.sankalpa`) is a unified personal **Life Planner, Task Tracker, Focus-Time Logger, and Progress/Neglect Intelligence App** for Web and Android (Capacitor 8). Built for an M.Sc. Computer Science (MCS) student and developer, it unifies academics, developer skill building, placements/exams, personal projects, health, and social presence in one calm, fast, high-signal system.
 
 **Explicit Non-Goals (v1):** Multi-user accounts, social sharing, calorie counting, email/Google Calendar sync, web push notifications, statistical research dashboards.
 

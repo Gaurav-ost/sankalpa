@@ -9,7 +9,7 @@
 
 ### Desktop (`>= 1024px`)
 - **Left Sidebar (`240px` fixed, `--bg-panel`, right `1px --border-hairline`):**
-  - Wordmark `CADENCE.` (`15px/600`, tracking `0.08em`, teal dot).
+  - Wordmark `SANKALPA.` (`15px/600`, tracking `0.08em`, teal dot).
   - Primary nav (`h-10 px-4 rounded-[6px]`): `Pulse`, `Today`, `Domains`, `Schedule` (active: `--accent-soft` bg, `--accent` text, `2px` left edge accent).
   - Compact dynamic `DOMAINS` quick-list below a `1px` divider (6px dot + name + subtle overdue count if > 0) + `+ New domain`.
   - Footer links: `Settings`, `Trash`.

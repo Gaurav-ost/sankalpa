@@ -1,6 +1,6 @@
 # 07 — Capacitor 8 Android Mobile & Native Reminders Guide
 
-> **Identity:** `com.gaurav.cadence` · App Name: `Cadence` · Matches the proven Imp Capacitor 8 + GitHub Actions APK pipeline.
+> **Identity:** `com.gaurav.sankalpa` · App Name: `Sankalpa` · Matches the proven Imp Capacitor 8 + GitHub Actions APK pipeline.
 
 ---
 
@@ -9,7 +9,7 @@
 ```bash
 npm i @capacitor/core@^8 @capacitor/cli@^8 @capacitor/app@^8 @capacitor/local-notifications @capacitor/haptics @capacitor/status-bar capacitor-voice-recorder
 npm i -D @capacitor/android@^8
-npx cap init "Cadence" com.gaurav.cadence --web-dir=dist
+npx cap init "Sankalpa" com.gaurav.sankalpa --web-dir=dist
 npx cap add android
 ```
 
@@ -17,8 +17,8 @@ npx cap add android
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.gaurav.cadence',
-  appName: 'Cadence',
+  appId: 'com.gaurav.sankalpa',
+  appName: 'Sankalpa',
   webDir: 'dist',
   backgroundColor: '#0D0E10',
   android: {
@@ -36,7 +36,7 @@ const config: CapacitorConfig = {
       androidScaleType: 'CENTER_CROP',
     },
     LocalNotifications: {
-      smallIcon: 'ic_stat_cadence',
+      smallIcon: 'ic_stat_sankalpa',
       iconColor: '#1F9D78',
       sound: 'default',
     },
@@ -66,7 +66,7 @@ export default config;
 
 ## 2. Deterministic 14-Day Notification Sync Engine (`frontend/src/hooks/useNotificationSync.ts`)
 
-Android OEMs and Doze mode frequently misfire generic `repeats: true` weekday schedules. Instead, Cadence pulls the next **14 days of concrete occurrences** from `GET /api/schedule-blocks/upcoming?days=14` and runs an idempotent delta-reconcile using stable hashed IDs:
+Android OEMs and Doze mode frequently misfire generic `repeats: true` weekday schedules. Instead, Sankalpa pulls the next **14 days of concrete occurrences** from `GET /api/schedule-blocks/upcoming?days=14` and runs an idempotent delta-reconcile using stable hashed IDs:
 
 ```typescript
 import { LocalNotifications } from '@capacitor/local-notifications';
@@ -146,7 +146,7 @@ export async function syncNotifications(): Promise<{ scheduled: number; cancelle
 ## 5. GitHub Actions Android APK Workflow (`.github/workflows/android.yml`)
 
 ```yaml
-name: Build Cadence Android APK
+name: Build Sankalpa Android APK
 on:
   push:
     branches: [main]
@@ -177,7 +177,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: cadence-debug-apk
+          name: sankalpa-debug-apk
           path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
