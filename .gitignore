@@ -1,0 +1,25 @@
+﻿# Secrets & environment files
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+
+# Node / Frontend
+node_modules/
+dist/
+
+# Python / Backend
+__pycache__/
+.venv/
+venv/
+*.pyc
+
+# Android / Capacitor build files
+android/local.properties
+android/.gradle/
+android/app/build/
+
+# OS / Editor clutter
+.DS_Store
+Thumbs.db
