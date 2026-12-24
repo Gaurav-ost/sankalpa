@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 
 interface MobileHeaderProps {
   readonly title: string;
-  readonly onAddStub: () => void;
+  readonly onOpenQuickAdd: () => void;
 }
 
-export function MobileHeader({ title, onAddStub }: MobileHeaderProps) {
+export function MobileHeader({ title, onOpenQuickAdd }: MobileHeaderProps) {
   return (
     <header
       className="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] md:hidden"
@@ -20,7 +20,7 @@ export function MobileHeader({ title, onAddStub }: MobileHeaderProps) {
         <div className="flex shrink-0 items-center">
           <button
             type="button"
-            onClick={onAddStub}
+            onClick={onOpenQuickAdd}
             aria-label="Add item"
             className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[6px] text-[var(--text-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--bg-recessed)]"
           >

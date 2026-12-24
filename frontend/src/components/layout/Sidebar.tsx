@@ -10,7 +10,7 @@ interface SidebarProps {
   readonly isDomainsLoading: boolean;
   readonly isDomainsError: boolean;
   readonly onRetryDomains: () => void;
-  readonly onNewDomainStub: () => void;
+  readonly onNewDomain: () => void;
 }
 
 function SidebarNavItem({ item }: { readonly item: NavItem }) {
@@ -51,7 +51,7 @@ export function Sidebar({
   isDomainsLoading,
   isDomainsError,
   onRetryDomains,
-  onNewDomainStub,
+  onNewDomain,
 }: SidebarProps) {
   return (
     <aside
@@ -149,7 +149,7 @@ export function Sidebar({
 
         <button
           type="button"
-          onClick={onNewDomainStub}
+          onClick={onNewDomain}
           className="mt-1 flex h-9 w-full cursor-pointer items-center gap-2 rounded-[6px] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)]"
         >
           <Plus size={16} strokeWidth={1.75} aria-hidden="true" />

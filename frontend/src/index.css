@@ -56,3 +56,24 @@
   background-size: 200% 100%;
   animation: sankalpa-momentum-shimmer 1.4s linear infinite;
 }
+
+/* Toast safe-area positioning: clear mobile bottom nav + FAB; flush bottom-right on desktop */
+.sankalpa-toast-pos {
+  bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .sankalpa-toast-pos {
+    bottom: 24px;
+  }
+}
+
+/* Hide scrollbars cleanly on horizontal chip strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

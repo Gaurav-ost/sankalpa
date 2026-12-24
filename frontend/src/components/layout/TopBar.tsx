@@ -7,7 +7,7 @@ interface TopBarProps {
   readonly resolvedTheme: ResolvedTheme;
   readonly todayFocusMins: number;
   readonly onToggleTheme: () => void;
-  readonly onAddStub: () => void;
+  readonly onOpenQuickAdd: () => void;
   readonly onMicStub: () => void;
 }
 
@@ -15,7 +15,7 @@ export function TopBar({
   resolvedTheme,
   todayFocusMins,
   onToggleTheme,
-  onAddStub,
+  onOpenQuickAdd,
   onMicStub,
 }: TopBarProps) {
   const formattedDate = format(new Date(), 'EEE, MMM d');
@@ -46,7 +46,8 @@ export function TopBar({
       <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
-          onClick={onAddStub}
+          onClick={onOpenQuickAdd}
+          title="Add item (N)"
           className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[var(--accent-button)] px-3 text-[13px] leading-[18px] font-medium text-[var(--accent-on-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--accent-button-hover)]"
         >
           <Plus size={16} strokeWidth={1.75} aria-hidden="true" />

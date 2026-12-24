@@ -23,7 +23,7 @@ function parseConsistencyScope(value: string): PulseScopeParams {
 }
 
 export default function PulsePage() {
-  const { notifyStub } = useOutletContext<ShellOutletContext>();
+  const { openQuickAdd } = useOutletContext<ShellOutletContext>();
   const [attentionFirst, setAttentionFirst] = useState(false);
   const [blindSpotFilterActive, setBlindSpotFilterActive] = useState(false);
   const [scopeValue, setScopeValue] = useState('all');
@@ -58,11 +58,11 @@ export default function PulsePage() {
   };
 
   const handleNewDomainStub = (): void => {
-    notifyStub('Domain creation arrives in the next phase.');
+    openQuickAdd('domain');
   };
 
   const handleAddGoalStub = (): void => {
-    notifyStub('Goal creation arrives in the next phase.');
+    openQuickAdd('goal');
   };
 
   return (

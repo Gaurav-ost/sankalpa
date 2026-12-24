@@ -1,4 +1,9 @@
-import type { AccentPreference, ResolvedTheme, ThemePreference } from './constants';
+import type {
+  AccentPreference,
+  QuickAddEntity,
+  ResolvedTheme,
+  ThemePreference,
+} from './constants';
 
 export interface ShellOutletContext {
   readonly themePreference: ThemePreference;
@@ -7,5 +12,6 @@ export interface ShellOutletContext {
   readonly setThemePreference: (pref: ThemePreference) => void;
   readonly toggleTheme: () => void;
   readonly setAccent: (accent: AccentPreference) => void;
+  readonly openQuickAdd: (initialEntity?: QuickAddEntity) => void;
   readonly notifyStub: (message: string) => void;
 }
