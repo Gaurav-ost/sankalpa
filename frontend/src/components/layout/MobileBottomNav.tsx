@@ -17,7 +17,7 @@ export function MobileBottomNav() {
               className={({ isActive }) =>
                 [
                   'relative flex h-full min-h-[44px] flex-col items-center justify-center gap-1 text-[12px] leading-[16px] font-medium transition-colors duration-[120ms] ease-[var(--ease-crisp)]',
-                  isActive ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]',
+                  isActive ? 'text-[var(--accent-text)]' : 'text-[var(--text-secondary)]',
                 ].join(' ')
               }
             >

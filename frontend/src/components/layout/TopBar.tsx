@@ -1,15 +1,23 @@
 import { format } from 'date-fns';
 import { Mic, Moon, Plus, Sun } from 'lucide-react';
 import type { ResolvedTheme } from '../../lib/constants';
+import { formatHours } from '../../lib/format';
 
 interface TopBarProps {
   readonly resolvedTheme: ResolvedTheme;
+  readonly todayFocusMins: number;
   readonly onToggleTheme: () => void;
   readonly onAddStub: () => void;
   readonly onMicStub: () => void;
 }
 
-export function TopBar({ resolvedTheme, onToggleTheme, onAddStub, onMicStub }: TopBarProps) {
+export function TopBar({
+  resolvedTheme,
+  todayFocusMins,
+  onToggleTheme,
+  onAddStub,
+  onMicStub,
+}: TopBarProps) {
   const formattedDate = format(new Date(), 'EEE, MMM d');
   const nextThemeLabel = resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
 
@@ -25,6 +33,14 @@ export function TopBar({ resolvedTheme, onToggleTheme, onAddStub, onMicStub }: T
         >
           Semester unset
         </span>
+        {todayFocusMins > 0 ? (
+          <span
+            aria-label="Today's focus time"
+            className="tnum inline-flex h-7 items-center whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--accent-soft)] px-3 text-[12px] leading-[16px] font-medium text-[var(--accent-text)]"
+          >
+            {formatHours(todayFocusMins)} today
+          </span>
+        ) : null}
       </div>
 
       <div className="flex shrink-0 items-center gap-2">

@@ -1,5 +1,27 @@
 @import "./styles/tokens.css";
 
+/* AA-compliant text tokens derived alongside verbatim starter/tokens.css */
+:root,
+[data-theme="dark"] {
+  --accent-text: var(--accent);
+  --status-growing-text: var(--status-growing);
+  --status-steady-text: var(--status-steady);
+  --status-slipping-text: var(--status-slipping);
+  --status-ignored-text: #e07069;
+}
+
+[data-theme="light"] {
+  --accent-text: #136f54;
+  --status-growing-text: #136f54;
+  --status-steady-text: var(--status-steady);
+  --status-slipping-text: #8a5e08;
+  --status-ignored-text: #a63a34;
+}
+
+[data-theme="light"][data-accent="amber"] {
+  --accent-text: #8a5e08;
+}
+
 /* Sole permitted translucent blur surface: mobile bottom nav bar (02 §1.1, 00 §3 #3) */
 .mobile-bottom-nav {
   background-color: var(--bg-nav-mobile);
@@ -16,4 +38,21 @@
   .hover-surface-border-focus:hover {
     border-color: var(--border-focus);
   }
+}
+
+/* Quiet first-paint shimmer for Momentum stat placeholders (no glow, no opacity pulse) */
+@keyframes sankalpa-momentum-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.momentum-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-recessed) 25%,
+    var(--border-hairline) 50%,
+    var(--bg-recessed) 75%
+  );
+  background-size: 200% 100%;
+  animation: sankalpa-momentum-shimmer 1.4s linear infinite;
 }
