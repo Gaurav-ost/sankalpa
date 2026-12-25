@@ -5,6 +5,8 @@ import { QuickAddModal } from '../modals/QuickAddModal';
 import { useAiCommand } from '../../hooks/aiCommandContext';
 import { FocusTimerProvider } from '../../hooks/FocusTimerProvider';
 import { useToast } from '../../hooks/toastContext';
+import { useAndroidBackButton } from '../../hooks/useAndroidBackButton';
+import { useNotificationSync } from '../../hooks/useNotificationSync';
 import { useDomains, usePulse } from '../../hooks/usePulseData';
 import { useTheme } from '../../hooks/useTheme';
 import { useSettings } from '../../hooks/useTodayData';
@@ -16,6 +18,7 @@ import { ToastProvider } from '../ui/ToastProvider';
 import { FloatingMicButton } from './FloatingMicButton';
 import { MobileBottomNav } from './MobileBottomNav';
 import { MobileHeader } from './MobileHeader';
+import { OfflineBanner } from './OfflineBanner';
 import { Sidebar } from './Sidebar';
 import { TabletRail } from './TabletRail';
 import { TopBar } from './TopBar';
@@ -41,6 +44,9 @@ function AppShellInner() {
   const { refetch: reloadDomains } = domainsQuery;
   const pulseQuery = usePulse({});
   const settingsQuery = useSettings();
+  const timeZone = settingsQuery.data?.timezone ?? 'Asia/Kolkata';
+  useNotificationSync(timeZone);
+  useAndroidBackButton();
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddEntity, setQuickAddEntity] = useState<QuickAddEntity>('task');
 
@@ -158,6 +164,7 @@ function AppShellInner() {
               openQuickAdd('task');
             }}
           />
+          <OfflineBanner />
 
           <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-4 pb-[calc(136px+env(safe-area-inset-bottom,0px))] md:px-6 md:py-6 lg:p-8">
             <Suspense

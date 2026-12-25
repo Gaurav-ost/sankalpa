@@ -13,6 +13,7 @@ from app.schemas.core import (
     TrashItem,
     TrashPurgeResponse,
     TrashPurgeRow,
+    TrashRestoreResponse,
     TrashTableName,
 )
 from app.utils import format_ts
@@ -28,6 +29,16 @@ _DELETE_ARCHIVED_SQL: dict[str, str] = {
     "pipeline_items": "DELETE FROM public.pipeline_items WHERE id = $1 AND archived_at IS NOT NULL RETURNING id",
     "time_sessions": "DELETE FROM public.time_sessions WHERE id = $1 AND archived_at IS NOT NULL RETURNING id",
     "domains": "DELETE FROM public.domains WHERE id = $1 AND archived_at IS NOT NULL RETURNING id",
+}
+
+_RESTORE_ARCHIVED_SQL: dict[str, str] = {
+    "tasks": "UPDATE public.tasks SET archived_at = NULL WHERE id = $1 RETURNING id",
+    "schedule_blocks": "UPDATE public.schedule_blocks SET archived_at = NULL WHERE id = $1 RETURNING id",
+    "goals": "UPDATE public.goals SET archived_at = NULL WHERE id = $1 RETURNING id",
+    "trackers": "UPDATE public.trackers SET archived_at = NULL WHERE id = $1 RETURNING id",
+    "pipeline_items": "UPDATE public.pipeline_items SET archived_at = NULL WHERE id = $1 RETURNING id",
+    "time_sessions": "UPDATE public.time_sessions SET archived_at = NULL WHERE id = $1 RETURNING id",
+    "domains": "UPDATE public.domains SET archived_at = NULL WHERE id = $1 RETURNING id",
 }
 
 _EXISTS_SQL: dict[str, str] = {
@@ -99,6 +110,23 @@ async def purge_trash() -> TrashPurgeResponse:
         purged=purged,
         total_deleted=sum(item.deleted_count for item in purged),
     )
+
+
+@router.post("/{table_name}/{item_id}/restore", response_model=TrashRestoreResponse)
+async def restore_trash_item(
+    table_name: TrashTableName,
+    item_id: UUID,
+) -> TrashRestoreResponse:
+    restore_sql = _RESTORE_ARCHIVED_SQL[table_name]
+    async with db.acquire() as conn:
+        restored_id = await conn.fetchval(restore_sql, item_id)
+        if restored_id is None:
+            raise AppError(
+                status_code=404,
+                code="not_found",
+                message=f"Item not found in {table_name}",
+            )
+    return TrashRestoreResponse(restored=True, table_name=table_name, id=str(item_id))
 
 
 @router.delete("/{table_name}/{item_id}", response_model=TrashDeleteResponse)

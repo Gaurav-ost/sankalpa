@@ -411,7 +411,7 @@ export default function SchedulePage() {
                   onClick={() => {
                     setBlockFilter(opt.id);
                   }}
-                  className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border px-3 text-[12px] leading-[16px] font-medium transition-colors duration-[120ms] ease-[var(--ease-crisp)] md:min-h-[32px]"
+                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border px-3 text-[12px] leading-[16px] font-medium transition-colors duration-[120ms] ease-[var(--ease-crisp)] md:min-h-[32px] md:min-w-0"
                   style={{
                     borderColor: active ? 'var(--accent)' : 'var(--border-hairline)',
                     backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-panel)',

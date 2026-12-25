@@ -10,6 +10,7 @@ import { createTimeSession } from '../../api/sessions';
 import { createTask } from '../../api/tasks';
 import { createTrackerEntry, fetchDomainTrackers } from '../../api/trackers';
 import { useToast } from '../../hooks/toastContext';
+import { emitScheduleBlocksChanged } from '../../hooks/useNotificationSync';
 import { useSettings } from '../../hooks/useTodayData';
 import type { QuickAddEntity } from '../../lib/constants';
 import {
@@ -347,6 +348,7 @@ export function QuickAddModal({ open, initialEntity, domains, onClose }: QuickAd
             queryClient.invalidateQueries({ queryKey: queryKeys.scheduleBlocks.all }),
             queryClient.invalidateQueries({ queryKey: queryKeys.pulse.all }),
           ]);
+          emitScheduleBlocksChanged();
           return 'Schedule block added';
         }
 

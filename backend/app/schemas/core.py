@@ -552,6 +552,12 @@ class TrashPurgeResponse(BaseModel):
     total_deleted: int
 
 
+class TrashRestoreResponse(BaseModel):
+    restored: bool
+    table_name: TrashTableName
+    id: str
+
+
 class TrashDeleteResponse(BaseModel):
     deleted: bool
     table_name: TrashTableName

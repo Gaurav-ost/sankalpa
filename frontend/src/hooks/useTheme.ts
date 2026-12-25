@@ -5,6 +5,7 @@ import {
   type ResolvedTheme,
   type ThemePreference,
 } from '../lib/constants';
+import { syncStatusBarTheme } from '../mobile/statusBar';
 
 function readStoredTheme(): ThemePreference {
   try {
@@ -64,6 +65,7 @@ export function useTheme(): ThemeState {
 
   useEffect(() => {
     applyDocumentTheme(resolvedTheme, accent);
+    void syncStatusBarTheme(resolvedTheme);
   }, [resolvedTheme, accent]);
 
   useEffect(() => {

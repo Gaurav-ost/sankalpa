@@ -86,6 +86,44 @@ export function subscribeSlowRequests(listener: SlowListener): () => void {
   };
 }
 
+// Non-blocking server-reachability notifier for OfflineBanner
+type ReachabilityListener = (isUnreachable: boolean) => void;
+const reachabilityListeners = new Set<ReachabilityListener>();
+let serverUnreachable = false;
+
+function setServerUnreachable(next: boolean): void {
+  if (serverUnreachable === next) return;
+  serverUnreachable = next;
+  reachabilityListeners.forEach((listener) => {
+    listener(next);
+  });
+}
+
+export function subscribeServerReachability(listener: ReachabilityListener): () => void {
+  reachabilityListeners.add(listener);
+  listener(serverUnreachable);
+  return () => {
+    reachabilityListeners.delete(listener);
+  };
+}
+
+// Optional global mutation error hook (used for offline/unhandled error awareness)
+type MutationErrorListener = (error: ApiError) => void;
+const mutationErrorListeners = new Set<MutationErrorListener>();
+
+function emitMutationError(error: ApiError): void {
+  mutationErrorListeners.forEach((listener) => {
+    listener(error);
+  });
+}
+
+export function subscribeMutationErrors(listener: MutationErrorListener): () => void {
+  mutationErrorListeners.add(listener);
+  return () => {
+    mutationErrorListeners.delete(listener);
+  };
+}
+
 function normalizeErrorCode(raw: string | undefined, status: number): ApiErrorCode {
   if (raw !== undefined && KNOWN_ERROR_CODES.has(raw as ApiErrorCode)) {
     return raw as ApiErrorCode;
@@ -230,13 +268,18 @@ async function request<T>(
         }
 
         const response = await fetch(url, init);
+        setServerUnreachable(false);
         if (!response.ok) {
           if (COLD_START_STATUSES.has(response.status) && attempt < maxRetries) {
             attempt += 1;
             await delay(COLD_START_RETRY_DELAY_MS, options?.signal);
             continue;
           }
-          throw await parseErrorResponse(response);
+          const apiErr = await parseErrorResponse(response);
+          if (method !== 'GET' && apiErr.status >= 500) {
+            emitMutationError(apiErr);
+          }
+          throw apiErr;
         }
 
         if (response.status === 204) {
@@ -259,12 +302,14 @@ async function request<T>(
             await delay(COLD_START_RETRY_DELAY_MS, options?.signal);
             continue;
           }
-          throw new ApiError({
+          const timeoutErr = new ApiError({
             status: 0,
             code: 'timeout',
             message: 'Request timed out. The server may still be waking up.',
             isTimeout: true,
           });
+          if (method !== 'GET') emitMutationError(timeoutErr);
+          throw timeoutErr;
         }
 
         if (attempt < maxRetries) {
@@ -273,12 +318,15 @@ async function request<T>(
           continue;
         }
 
-        throw new ApiError({
+        setServerUnreachable(true);
+        const netErr = new ApiError({
           status: 0,
           code: 'network_error',
           message: 'Unable to reach the server. Check your connection and try again.',
           isNetworkError: true,
         });
+        if (method !== 'GET') emitMutationError(netErr);
+        throw netErr;
       } finally {
         attemptControl.cleanup();
       }

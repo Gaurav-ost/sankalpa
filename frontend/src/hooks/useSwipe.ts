@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
+import { hapticLight } from '../mobile/haptics';
 
 const SWIPE_THRESHOLD_PX = 64;
 const MAX_OFFSET_PX = 104;
@@ -26,9 +27,7 @@ export interface UseSwipeReturn {
 }
 
 function triggerLightHaptic(): void {
-  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-    navigator.vibrate(10);
-  }
+  hapticLight();
 }
 
 export function useSwipe({

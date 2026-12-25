@@ -1,4 +1,6 @@
+import { VoiceRecorder } from 'capacitor-voice-recorder';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isNative } from '../lib/platform';
 
 export type VoiceRecorderStatus = 'idle' | 'requesting' | 'recording' | 'stopped' | 'error';
 
@@ -29,6 +31,16 @@ function pickSupportedMimeType(): string {
   return '';
 }
 
+function base64ToBlob(base64Data: string, mimeType: string): Blob {
+  const cleaned = base64Data.includes(',') ? (base64Data.split(',')[1] ?? '') : base64Data;
+  const binary = window.atob(cleaned);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeType });
+}
+
 function formatPermissionError(err: unknown): string {
   if (err instanceof DOMException) {
     if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
@@ -42,6 +54,13 @@ function formatPermissionError(err: unknown): string {
     }
   }
   return 'Could not start microphone recording. Switch to text to continue.';
+}
+
+function computeNativeLevels(elapsedSecs: number): readonly number[] {
+  return Array.from({ length: BAR_COUNT }, (_, idx) => {
+    const wave = Math.sin(elapsedSecs * 4.5 + idx * 1.15);
+    return Math.max(0.18, Math.min(0.88, 0.48 + wave * 0.28));
+  });
 }
 
 export function useVoiceRecorder(options?: {
@@ -63,6 +82,8 @@ export function useVoiceRecorder(options?: {
   const startedAtRef = useRef<number>(0);
   const discardOnStopRef = useRef(false);
   const autoStoppedRef = useRef(false);
+  const nativeRecordingRef = useRef(false);
+  const nativeStopInFlightRef = useRef<Promise<RecordedAudio | null> | null>(null);
   const onStopResolveRef = useRef<((audio: RecordedAudio | null) => void) | null>(null);
   const onAutoStopRef = useRef(options?.onAutoStop);
 
@@ -95,7 +116,70 @@ export function useVoiceRecorder(options?: {
     setLevels(IDLE_LEVELS);
   }, []);
 
+  const stopNative = useCallback(
+    async (triggeredByAuto: boolean): Promise<RecordedAudio | null> => {
+      if (nativeStopInFlightRef.current !== null) {
+        return nativeStopInFlightRef.current;
+      }
+
+      const promise = (async (): Promise<RecordedAudio | null> => {
+        const wasDiscarded = discardOnStopRef.current;
+        nativeRecordingRef.current = false;
+        stopTracksAndAnalyser();
+
+        try {
+          const response = await VoiceRecorder.stopRecording();
+          if (wasDiscarded) {
+            setStatus('idle');
+            return null;
+          }
+          const base64 = response.value.recordDataBase64;
+          if (base64 === undefined || base64.length === 0) {
+            setErrorMessage('Recording was empty. Please try again or switch to text.');
+            setStatus('error');
+            return null;
+          }
+          const finalMime = response.value.mimeType.trim() || 'audio/mp4';
+          const rawDuration =
+            response.value.msDuration > 0
+              ? response.value.msDuration / 1000
+              : (Date.now() - startedAtRef.current) / 1000;
+          const result: RecordedAudio = {
+            blob: base64ToBlob(base64, finalMime),
+            mimeType: finalMime,
+            durationSecs: Math.max(0.2, Math.min(MAX_RECORDING_SECS, rawDuration)),
+          };
+          setRecordedAudio(result);
+          setStatus('stopped');
+          if (triggeredByAuto && onAutoStopRef.current !== undefined) {
+            onAutoStopRef.current(result);
+          }
+          return result;
+        } catch {
+          if (!wasDiscarded) {
+            setErrorMessage('Could not finish native audio recording. Switch to text instead.');
+            setStatus('error');
+          } else {
+            setStatus('idle');
+          }
+          return null;
+        } finally {
+          nativeStopInFlightRef.current = null;
+        }
+      })();
+
+      nativeStopInFlightRef.current = promise;
+      return promise;
+    },
+    [stopTracksAndAnalyser],
+  );
+
   const stop = useCallback((): Promise<RecordedAudio | null> => {
+    if (isNative && nativeRecordingRef.current) {
+      discardOnStopRef.current = false;
+      return stopNative(false);
+    }
+
     const recorder = recorderRef.current;
     if (recorder === null || recorder.state === 'inactive') {
       stopTracksAndAnalyser();
@@ -112,10 +196,18 @@ export function useVoiceRecorder(options?: {
         resolve(null);
       }
     });
-  }, [recordedAudio, stopTracksAndAnalyser]);
+  }, [recordedAudio, stopNative, stopTracksAndAnalyser]);
 
   const cancel = useCallback((): void => {
     discardOnStopRef.current = true;
+    if (isNative && nativeRecordingRef.current) {
+      void stopNative(false);
+      setElapsedSecs(0);
+      setErrorMessage(null);
+      setRecordedAudio(null);
+      return;
+    }
+
     const recorder = recorderRef.current;
     if (recorder !== null && recorder.state !== 'inactive') {
       try {
@@ -135,7 +227,7 @@ export function useVoiceRecorder(options?: {
       onStopResolveRef.current(null);
       onStopResolveRef.current = null;
     }
-  }, [stopTracksAndAnalyser]);
+  }, [stopNative, stopTracksAndAnalyser]);
 
   const start = useCallback(async (): Promise<void> => {
     if (status === 'recording' || status === 'requesting') return;
@@ -146,7 +238,58 @@ export function useVoiceRecorder(options?: {
     discardOnStopRef.current = false;
     autoStoppedRef.current = false;
 
-    // Web MediaRecorder path (Phase 6 adds Capacitor native voice recorder branch)
+    // Native Capacitor Android path (capacitor-voice-recorder)
+    if (isNative) {
+      setStatus('requesting');
+      try {
+        const canRecord = await VoiceRecorder.canDeviceVoiceRecord();
+        if (!canRecord.value) {
+          setErrorMessage('This device does not support voice recording. Switch to text instead.');
+          setStatus('error');
+          return;
+        }
+        const hasPerm = await VoiceRecorder.hasAudioRecordingPermission();
+        if (!hasPerm.value) {
+          const req = await VoiceRecorder.requestAudioRecordingPermission();
+          if (!req.value) {
+            setErrorMessage(
+              'Microphone permission denied. Switch to text to type or paste commands.',
+            );
+            setStatus('error');
+            return;
+          }
+        }
+
+        const started = await VoiceRecorder.startRecording();
+        if (!started.value) {
+          setErrorMessage('Could not start microphone recording. Switch to text to continue.');
+          setStatus('error');
+          return;
+        }
+
+        nativeRecordingRef.current = true;
+        startedAtRef.current = Date.now();
+        setStatus('recording');
+
+        timerRef.current = window.setInterval(() => {
+          const secs = Math.min(MAX_RECORDING_SECS, (Date.now() - startedAtRef.current) / 1000);
+          setElapsedSecs(secs);
+          setLevels(computeNativeLevels(secs));
+          if (secs >= MAX_RECORDING_SECS && !autoStoppedRef.current) {
+            autoStoppedRef.current = true;
+            void stopNative(true);
+          }
+        }, 200);
+      } catch (err) {
+        nativeRecordingRef.current = false;
+        stopTracksAndAnalyser();
+        setErrorMessage(formatPermissionError(err));
+        setStatus('error');
+      }
+      return;
+    }
+
+    // Web MediaRecorder path (desktop & mobile browsers)
     if (
       typeof navigator === 'undefined' ||
       typeof navigator.mediaDevices === 'undefined' ||
@@ -265,7 +408,7 @@ export function useVoiceRecorder(options?: {
       setErrorMessage(formatPermissionError(err));
       setStatus('error');
     }
-  }, [status, stopTracksAndAnalyser]);
+  }, [status, stopNative, stopTracksAndAnalyser]);
 
   const clearRecording = useCallback((): void => {
     setRecordedAudio(null);
@@ -277,6 +420,12 @@ export function useVoiceRecorder(options?: {
   useEffect(() => {
     return () => {
       discardOnStopRef.current = true;
+      if (isNative && nativeRecordingRef.current) {
+        nativeRecordingRef.current = false;
+        void VoiceRecorder.stopRecording().catch(() => {
+          /* ignore */
+        });
+      }
       const recorder = recorderRef.current;
       if (recorder !== null && recorder.state !== 'inactive') {
         try {

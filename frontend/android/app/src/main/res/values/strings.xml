@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sankalpa</string>
+    <string name="title_activity_main">Sankalpa</string>
+    <string name="package_name">com.gaurav.sankalpa</string>
+    <string name="custom_url_scheme">com.gaurav.sankalpa</string>
+</resources>

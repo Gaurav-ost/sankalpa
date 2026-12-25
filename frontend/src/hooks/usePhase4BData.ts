@@ -20,6 +20,7 @@ import {
 } from '../api/schedule';
 import type { PipelineItem, ScheduleBlock } from '../types/api';
 import { useToast } from './toastContext';
+import { emitScheduleBlocksChanged } from './useNotificationSync';
 
 export function useAllPipelineItems() {
   return useQuery({
@@ -174,6 +175,7 @@ export function useScheduleBlockMutations() {
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.scheduleBlocks.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.pulse.all });
+      emitScheduleBlocksChanged();
       showToast({ message: `Added "${created.title}"`, tone: 'success', durationMs: 2_400 });
     },
     onError: (err) => {
@@ -196,6 +198,7 @@ export function useScheduleBlockMutations() {
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.scheduleBlocks.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.pulse.all });
+      emitScheduleBlocksChanged();
       showToast({
         message: variables.toastMessage ?? 'Schedule block updated',
         tone: 'success',
@@ -243,6 +246,7 @@ export function useScheduleBlockMutations() {
               await restoreScheduleBlock(archived.id);
               void queryClient.invalidateQueries({ queryKey: queryKeys.scheduleBlocks.all });
               void queryClient.invalidateQueries({ queryKey: queryKeys.pulse.all });
+              emitScheduleBlocksChanged();
             } catch (revertErr) {
               showToast({
                 message: revertErr instanceof Error ? revertErr.message : 'Restore failed',
@@ -256,6 +260,7 @@ export function useScheduleBlockMutations() {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.scheduleBlocks.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.pulse.all });
+      emitScheduleBlocksChanged();
     },
   });
 

@@ -16,7 +16,9 @@ import {
   type OpenAiCommandOptions,
 } from '../../hooks/aiCommandContext';
 import { useToast } from '../../hooks/toastContext';
+import { emitScheduleBlocksChanged } from '../../hooks/useNotificationSync';
 import type { RecordedAudio } from '../../hooks/useVoiceRecorder';
+import { hapticSuccess } from '../../mobile/haptics';
 import type { AiAction, AiParseResponse } from '../../types/api';
 import { DiffConfirmationDrawer } from './DiffConfirmationDrawer';
 import { VoiceCaptureSheet } from './VoiceCaptureSheet';
@@ -363,12 +365,13 @@ export function AiCommandProvider({ children }: { readonly children: ReactNode }
         }
 
         if (okIds.size > 0) {
+          hapticSuccess();
           await invalidateAffectedCaches(appliedTypes, hadRemove);
         }
 
-        // Hook for Phase 6 Capacitor 14-day Notification Sync Engine
+        // Trigger Capacitor 14-day Notification Sync Engine
         if (response.schedule_blocks_changed) {
-          window.dispatchEvent(new CustomEvent('sankalpa:schedule-blocks-changed'));
+          emitScheduleBlocksChanged();
         }
 
         if (response.failed === 0) {

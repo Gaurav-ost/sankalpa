@@ -22,6 +22,7 @@ import { useToast } from '../hooks/toastContext';
 import { useActiveTasks, useSettings } from '../hooks/useTodayData';
 import { STORAGE_KEYS } from '../lib/constants';
 import { formatDurationMins, formatTimerClock } from '../lib/date';
+import { hapticMedium } from '../mobile/haptics';
 import type { Domain } from '../types/api';
 
 const DEFAULT_WORK_MINS = 25;
@@ -291,6 +292,7 @@ export function FocusTimerProvider({
       readonly title?: string | null;
     }): void => {
       const nowIso = new Date().toISOString();
+      hapticMedium();
       setNowMs(Date.now());
       setState((prev) => {
         const resolvedDomainId = override?.domainId ?? prev.domain_id ?? domains[0]?.id ?? null;
@@ -369,6 +371,7 @@ export function FocusTimerProvider({
 
   const requestStop = useCallback((): void => {
     if (state.started_at === null) return;
+    hapticMedium();
     if (state.pomodoro_phase === 'break') {
       resetToIdle();
       showToast({ message: 'Break ended', durationMs: 2_000 });
