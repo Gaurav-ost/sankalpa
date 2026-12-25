@@ -39,11 +39,12 @@ function DomainSparkBar({ domain }: { readonly domain: DomainHealth }) {
           <div
             key={day.day}
             title={tooltip}
-            className="min-h-[3px] flex-1 rounded-t-[2px]"
+            className="spark-bar-grow min-h-[3px] flex-1 rounded-t-[2px]"
             style={{
               height: isActive ? `${String(heightPct)}%` : '3px',
               backgroundColor: isActive ? domain.color_token : 'var(--bg-recessed)',
               opacity: isActive ? (isToday ? 1 : 0.85) : 1,
+              animationDelay: `${String(index * 35)}ms`,
             }}
           />
         );
@@ -120,12 +121,13 @@ export function DomainHealthGrid({
 
       {domains.length === 0 ? (
         <EmptyState
+          art="domains"
           message="Create your first domain to start tracking."
           action={
             <button
               type="button"
               onClick={onNewDomainStub}
-              className="hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)]"
+              className="tactile-press hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)]"
             >
               <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>New domain</span>
@@ -134,12 +136,13 @@ export function DomainHealthGrid({
         />
       ) : visible.length === 0 ? (
         <EmptyState
+          art="search"
           message="No matches"
           action={
             <button
               type="button"
               onClick={onClearBlindSpotFilter}
-              className="hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)]"
+              className="tactile-press hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)]"
             >
               Show all domains
             </button>
@@ -147,7 +150,7 @@ export function DomainHealthGrid({
         />
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] md:gap-4">
-          {visible.map((domain) => {
+          {visible.map((domain, index) => {
             const pill = getStatusStyles(domain.status);
             const pillText = formatStatusPill(domain.status, domain.days_inactive);
             const summary = formatDomainSummary(domain);
@@ -156,7 +159,8 @@ export function DomainHealthGrid({
               <Link
                 key={domain.domain_id}
                 to={`/domains/${domain.domain_id}`}
-                className="hover-surface-border-focus flex min-h-[44px] flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 transition-colors duration-[120ms] ease-[var(--ease-crisp)] md:p-6"
+                className="editorial-card editorial-card-lift stagger-enter flex min-h-[44px] flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:p-6"
+                style={{ animationDelay: `${String(Math.min(index, 6) * 40)}ms` }}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">

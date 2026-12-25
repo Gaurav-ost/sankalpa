@@ -11,6 +11,7 @@ import {
 } from '../../lib/date';
 import type { Domain, ScheduleBlockOccurrence, TimeSession } from '../../types/api';
 import { WidgetError } from '../pulse/WidgetError';
+import { EmptyStateArt } from '../ui/EmptyStateArt';
 
 const START_HOUR = 6;
 const END_HOUR = 24;
@@ -83,7 +84,7 @@ export function HourlyTimeline({
   return (
     <section
       aria-labelledby="today-timeline-heading"
-      className="flex flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)]"
+      className="editorial-card stagger-enter stagger-1 flex flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)]"
     >
       <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-4 py-3">
         <div className="min-w-0">
@@ -93,7 +94,7 @@ export function HourlyTimeline({
           >
             Timeline
           </h2>
-          <p className="tnum text-[12px] leading-[16px] text-[var(--text-muted)]">
+          <p className="tnum mt-0.5 text-[12px] leading-[16px] text-[var(--text-muted)]">
             6 AM – 11 PM
           </p>
         </div>
@@ -116,13 +117,16 @@ export function HourlyTimeline({
         <div className="px-3 py-3 md:px-4 md:py-4">
           {isEmpty ? (
             <div className="mb-3 flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
-              <p className="text-[13px] leading-[18px] text-[var(--text-secondary)]">
-                No blocks scheduled
-              </p>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <EmptyStateArt variant="schedule" size={28} />
+                <p className="text-[13px] leading-[18px] text-[var(--text-secondary)]">
+                  No blocks scheduled
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={onAddBlock}
-                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center text-[12px] leading-[16px] font-medium text-[var(--accent-text)] hover:underline md:min-h-[32px]"
+                className="tactile-press inline-flex min-h-[44px] shrink-0 cursor-pointer items-center text-[12px] leading-[16px] font-medium text-[var(--accent-text)] hover:underline md:min-h-[32px]"
               >
                 Add block
               </button>

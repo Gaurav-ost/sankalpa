@@ -274,9 +274,9 @@ export default function SchedulePage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="hidden text-[20px] leading-[28px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] md:block">
-          Schedule
+      <div className="stagger-enter flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-editorial hidden text-[34px] leading-[38px] text-[var(--text-primary)] md:block">
+          Weekly <em className="text-[var(--accent-text)]">schedule.</em>
         </h1>
 
         <button
@@ -284,7 +284,7 @@ export default function SchedulePage() {
           onClick={() => {
             openCreateModal(selectedDow);
           }}
-          className="inline-flex h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[6px] bg-[var(--accent-button)] px-4 text-[13px] leading-[18px] font-medium text-[var(--accent-on-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--accent-button-hover)] sm:w-auto md:h-9"
+          className="tactile-press inline-flex h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[6px] bg-[var(--accent-button)] px-4 text-[13px] leading-[18px] font-medium text-[var(--accent-on-primary)] hover:bg-[var(--accent-button-hover)] sm:w-auto md:h-9"
         >
           <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
           <span>Add block</span>
@@ -294,7 +294,7 @@ export default function SchedulePage() {
       {/* Semester & Milestone Countdown Row */}
       <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
         {/* Card 1: Semester Countdown */}
-        <article className="flex w-[min(280px,80vw)] shrink-0 snap-start flex-col justify-between gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 sm:w-auto">
+        <article className="editorial-card editorial-card-lift stagger-enter stagger-1 flex w-[min(280px,80vw)] shrink-0 snap-start flex-col justify-between gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 sm:w-auto">
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-[12px] leading-[16px] font-medium text-[var(--text-secondary)]">
               {semesterName}
@@ -318,7 +318,7 @@ export default function SchedulePage() {
               <div className="flex flex-col gap-1.5">
                 <div className="h-[4px] w-full overflow-hidden rounded-full bg-[var(--bg-recessed)]">
                   <div
-                    className="h-full rounded-full bg-[var(--accent)]"
+                    className="progress-fill-grow h-full rounded-full bg-[var(--accent)]"
                     style={{ width: `${String(Math.round(semester.percentComplete))}%` }}
                   />
                 </div>
@@ -342,7 +342,7 @@ export default function SchedulePage() {
         </article>
 
         {/* Card 2: Next Upcoming Milestone */}
-        <article className="flex w-[min(280px,80vw)] shrink-0 snap-start flex-col justify-between gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 sm:w-auto">
+        <article className="editorial-card editorial-card-lift stagger-enter stagger-2 flex w-[min(280px,80vw)] shrink-0 snap-start flex-col justify-between gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 sm:w-auto">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12px] leading-[16px] font-medium text-[var(--text-secondary)]">
               Next milestone
@@ -376,7 +376,7 @@ export default function SchedulePage() {
         </article>
 
         {/* Card 3: Weekly Recurring Load */}
-        <article className="flex w-[min(280px,80vw)] shrink-0 snap-start flex-col justify-between gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 sm:w-auto">
+        <article className="editorial-card editorial-card-lift stagger-enter stagger-3 flex w-[min(280px,80vw)] shrink-0 snap-start flex-col justify-between gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 sm:w-auto">
           <span className="text-[12px] leading-[16px] font-medium text-[var(--text-secondary)]">
             Weekly routine
           </span>
@@ -440,6 +440,7 @@ export default function SchedulePage() {
           /* Desktop (>= 768px): 7-column Mon–Sun grid (44px/hr) */
           totalWeeklyBlocks === 0 ? (
             <EmptyState
+              art="schedule"
               message={
                 blockFilter === 'all' || allBlocks.length === 0
                   ? 'No blocks scheduled'
@@ -451,7 +452,7 @@ export default function SchedulePage() {
                   onClick={() => {
                     openCreateModal(zonedNow.pgDow);
                   }}
-                  className="hover-surface-border-focus inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] font-medium text-[var(--text-primary)]"
+                  className="tactile-press hover-surface-border-focus inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] font-medium text-[var(--text-primary)]"
                 >
                   <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
                   <span>Add block</span>
@@ -459,7 +460,7 @@ export default function SchedulePage() {
               }
             />
           ) : (
-            <div className="overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)]">
+            <div className="editorial-card stagger-enter stagger-2 overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)]">
               {/* Day Header Row */}
               <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-[var(--border-hairline)] bg-[var(--bg-recessed)]">
                 <div className="p-2" aria-hidden="true" />
@@ -631,6 +632,7 @@ export default function SchedulePage() {
 
             {selectedDayBlocks.length === 0 ? (
               <EmptyState
+                art="schedule"
                 message="No blocks scheduled"
                 action={
                   <button
@@ -638,7 +640,7 @@ export default function SchedulePage() {
                     onClick={() => {
                       openCreateModal(selectedDow);
                     }}
-                    className="hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] font-medium text-[var(--text-primary)]"
+                    className="tactile-press hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] font-medium text-[var(--text-primary)]"
                   >
                     <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
                     <span>Add block</span>
@@ -779,7 +781,7 @@ export default function SchedulePage() {
         </div>
 
         {upcomingItems.length === 0 ? (
-          <EmptyState message="Nothing scheduled ahead" />
+          <EmptyState art="horizon" message="Nothing scheduled ahead" />
         ) : (
           <ul className="m-0 list-none divide-y divide-[var(--border-hairline)] rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-0">
             {upcomingItems.map((item) => {

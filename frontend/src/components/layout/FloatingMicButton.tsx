@@ -68,7 +68,7 @@ export function FloatingMicButton({
           : 'Voice command (hold for text)'
       }
       title="Tap for voice, hold for text"
-      className="fixed z-30 flex h-[48px] w-[48px] cursor-pointer touch-manipulation items-center justify-center rounded-full bg-[var(--accent-button)] text-[var(--accent-on-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--accent-button-hover)] disabled:opacity-50 md:hidden"
+      className="tactile-press fixed z-30 flex h-[48px] w-[48px] cursor-pointer touch-manipulation items-center justify-center rounded-full bg-[var(--accent-button)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-button-hover)] disabled:opacity-50 md:hidden"
       style={{
         right: '16px',
         bottom: 'calc(16px + env(safe-area-inset-bottom, 0px) + 56px)',

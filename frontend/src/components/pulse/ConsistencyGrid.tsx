@@ -31,7 +31,7 @@ export function ConsistencyGrid({
     <section
       aria-labelledby="pulse-consistency-heading"
       aria-busy={isUpdating}
-      className="flex flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:p-6"
+      className="editorial-card stagger-enter stagger-4 flex flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:p-6"
     >
       <div className="flex flex-col gap-3">
         <h2
@@ -104,10 +104,11 @@ export function ConsistencyGrid({
             <div
               key={day.day}
               title={`${formatShortDate(day.day)} · ${statusText}`}
-              className="aspect-square rounded-[2px] transition-opacity duration-[120ms] ease-[var(--ease-crisp)]"
+              className="consistency-tile-in aspect-square rounded-[2px] transition-opacity duration-[120ms] ease-[var(--ease-crisp)]"
               style={{
                 backgroundColor: day.is_active ? 'var(--accent)' : 'var(--bg-recessed)',
                 opacity: day.is_active ? (isToday ? 1 : 0.8) : 1,
+                animationDelay: `${String(Math.min(index * 10, 260))}ms`,
               }}
             />
           );

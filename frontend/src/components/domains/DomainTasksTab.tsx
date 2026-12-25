@@ -20,6 +20,7 @@ import type { Domain, Goal, Task, TaskPriority, TaskStatus } from '../../types/a
 import { TaskEditModal } from '../modals/TaskEditModal';
 import { WidgetError } from '../pulse/WidgetError';
 import { EmptyState } from '../ui/EmptyState';
+import { SparkleBurst } from '../ui/SparkleBurst';
 
 type StatusFilter = 'all' | TaskStatus;
 type SortMode = 'priority' | 'due_date';
@@ -101,6 +102,14 @@ function DomainTaskRow({
   const menuRef = useRef<HTMLDivElement | null>(null);
   const isDone = task.status === 'done';
   const isOverdue = !isDone && task.due_date !== null && task.due_date < todayStr;
+  const [burstKey, setBurstKey] = useState(0);
+
+  const handleToggleComplete = (): void => {
+    if (!isDone) {
+      setBurstKey((prev) => prev + 1);
+    }
+    onToggleComplete();
+  };
 
   const swipe = useSwipe({
     enabled: true,
@@ -182,9 +191,10 @@ function DomainTaskRow({
           role="checkbox"
           aria-checked={isDone}
           aria-label={isDone ? `Mark "${task.title}" incomplete` : `Complete "${task.title}"`}
-          onClick={onToggleComplete}
-          className="flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full"
+          onClick={handleToggleComplete}
+          className="tactile-press relative flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full"
         >
+          <SparkleBurst burstKey={burstKey} size={44} />
           <span
             className="flex h-[20px] w-[20px] items-center justify-center rounded-full border transition-colors duration-[120ms] ease-[var(--ease-crisp)]"
             style={{
@@ -636,6 +646,7 @@ export function DomainTasksTab({ domain, domains, goals, todayStr }: DomainTasks
         </div>
       ) : tasks.length === 0 ? (
         <EmptyState
+          art="tasks"
           message="No tasks yet"
           action={
             <button
@@ -653,6 +664,7 @@ export function DomainTasksTab({ domain, domains, goals, todayStr }: DomainTasks
         />
       ) : visibleTasks.length === 0 ? (
         <EmptyState
+          art="search"
           message="No matches"
           action={
             <button

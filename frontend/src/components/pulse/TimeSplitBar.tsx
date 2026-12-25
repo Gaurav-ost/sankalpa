@@ -21,7 +21,7 @@ export function TimeSplitBar({ todaySegments, weekSegments }: TimeSplitBarProps)
   return (
     <section
       aria-labelledby="pulse-time-split-heading"
-      className="rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:p-6"
+      className="editorial-card stagger-enter stagger-3 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
@@ -52,7 +52,7 @@ export function TimeSplitBar({ todaySegments, weekSegments }: TimeSplitBarProps)
                 onClick={() => {
                   setWindowMode(option.id);
                 }}
-                className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] px-3 text-[12px] leading-[16px] font-medium transition-colors duration-[120ms] ease-[var(--ease-crisp)]"
+                className="tactile-press inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] px-3 text-[12px] leading-[16px] font-medium"
                 style={{
                   backgroundColor: active ? 'var(--bg-panel)' : 'transparent',
                   color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
@@ -80,7 +80,7 @@ export function TimeSplitBar({ todaySegments, weekSegments }: TimeSplitBarProps)
             <div
               key={segment.domain_id}
               title={`${segment.domain_name} · ${formatHours(segment.focus_mins)} (${String(share)}%)`}
-              className="h-full min-w-[2px]"
+              className="progress-fill-grow h-full min-w-[2px]"
               style={{
                 flexGrow: segment.focus_mins,
                 backgroundColor: segment.color_token,

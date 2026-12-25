@@ -7,6 +7,7 @@ import { FocusTimerCard } from '../components/today/FocusTimerCard';
 import { HourlyTimeline } from '../components/today/HourlyTimeline';
 import { MobileTimerStrip } from '../components/today/MobileTimerStrip';
 import { TodayTasksList } from '../components/today/TodayTasksList';
+import { TimeOfDayHeader } from '../components/ui/TimeOfDayHeader';
 import { useFocusTimer } from '../hooks/focusTimerContext';
 import { useDomains } from '../hooks/usePulseData';
 import {
@@ -254,11 +255,28 @@ export default function TodayPage() {
     />
   );
 
+  const todaySubtitle = useMemo(() => {
+    const openCount = todayTasks.filter((t) => t.status !== 'done').length;
+    const blockCount = blocks.length;
+    const parts: string[] = [];
+    if (openCount > 0) parts.push(`${String(openCount)} open ${openCount === 1 ? 'task' : 'tasks'}`);
+    if (blockCount > 0) parts.push(`${String(blockCount)} scheduled ${blockCount === 1 ? 'block' : 'blocks'}`);
+    if (sessions.length > 0) {
+      parts.push(`${String(sessions.length)} focus ${sessions.length === 1 ? 'session' : 'sessions'} logged`);
+    }
+    return parts.length > 0
+      ? parts.join(' · ')
+      : 'An open canvas today — pick one thing that matters and start the dial.';
+  }, [todayTasks, blocks.length, sessions.length]);
+
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="hidden text-[20px] leading-[28px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] md:block">
-        Today
-      </h1>
+      <TimeOfDayHeader
+        timeZone={timeZone}
+        headingPrefix="Today's"
+        headingItalic="rhythm."
+        subtitle={todaySubtitle}
+      />
 
       {tier === 'mobile' ? (
         <div className="flex flex-col gap-4">

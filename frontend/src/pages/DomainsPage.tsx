@@ -232,9 +232,9 @@ export default function DomainsPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
-        <h1 className="hidden text-[20px] leading-[28px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] md:block">
-          Domains
+      <div className="stagger-enter flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
+        <h1 className="font-editorial hidden text-[34px] leading-[38px] text-[var(--text-primary)] md:block">
+          Life <em className="text-[var(--accent-text)]">domains.</em>
         </h1>
 
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-2">
@@ -273,7 +273,7 @@ export default function DomainsPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="hidden h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[var(--accent-button)] px-4 text-[13px] leading-[18px] font-medium text-[var(--accent-on-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--accent-button-hover)] md:inline-flex"
+            className="tactile-press hidden h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[var(--accent-button)] px-4 text-[13px] leading-[18px] font-medium text-[var(--accent-on-primary)] hover:bg-[var(--accent-button-hover)] md:inline-flex"
           >
             <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>New domain</span>
@@ -294,12 +294,13 @@ export default function DomainsPage() {
         </div>
       ) : domains.length === 0 ? (
         <EmptyState
+          art="domains"
           message="Create your first domain to start tracking."
           action={
             <button
               type="button"
               onClick={openCreateModal}
-              className="hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] md:min-h-[36px]"
+              className="tactile-press hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] md:min-h-[36px]"
             >
               <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>New domain</span>
@@ -308,6 +309,7 @@ export default function DomainsPage() {
         />
       ) : filteredDomains.length === 0 ? (
         <EmptyState
+          art="search"
           message="No matches"
           action={
             <button
@@ -315,7 +317,7 @@ export default function DomainsPage() {
               onClick={() => {
                 setFilterText('');
               }}
-              className="hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] md:min-h-[36px]"
+              className="tactile-press hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] md:min-h-[36px]"
             >
               Clear filter
             </button>
@@ -324,7 +326,7 @@ export default function DomainsPage() {
       ) : (
         <ul
           aria-label="Active domains"
-          className="m-0 list-none rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-0"
+          className="editorial-card stagger-enter stagger-1 m-0 list-none rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-0"
         >
           {filteredDomains.map((domain) => (
             <DomainHubRow

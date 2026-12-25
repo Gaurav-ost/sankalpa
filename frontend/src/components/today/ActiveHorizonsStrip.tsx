@@ -2,6 +2,7 @@ import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { getDaysLeftFromDate } from '../../lib/date';
 import { formatDaysLeft, formatPercent } from '../../lib/format';
 import type { Domain, Goal } from '../../types/api';
+import { EmptyStateArt } from '../ui/EmptyStateArt';
 
 interface ActiveHorizonsStripProps {
   readonly goals: readonly Goal[];
@@ -33,7 +34,7 @@ export function ActiveHorizonsStrip({
   return (
     <section
       aria-labelledby="today-horizons-heading"
-      className="flex flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)]"
+      className="editorial-card stagger-enter stagger-3 flex flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)]"
     >
       <div className="flex items-center justify-between gap-2 px-4 py-2">
         {alwaysExpanded ? (
@@ -90,13 +91,16 @@ export function ActiveHorizonsStrip({
         <div className="border-t border-[var(--border-hairline)] px-4 py-3">
           {activeGoals.length === 0 ? (
             <div className="flex items-center justify-between gap-3 py-1">
-              <p className="text-[13px] leading-[18px] text-[var(--text-secondary)]">
-                No long-term targets yet
-              </p>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <EmptyStateArt variant="horizon" size={28} />
+                <p className="text-[13px] leading-[18px] text-[var(--text-secondary)]">
+                  No long-term targets yet
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={onAddGoal}
-                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center text-[12px] leading-[16px] font-medium text-[var(--accent-text)] hover:underline md:min-h-[32px]"
+                className="tactile-press inline-flex min-h-[44px] shrink-0 cursor-pointer items-center text-[12px] leading-[16px] font-medium text-[var(--accent-text)] hover:underline md:min-h-[32px]"
               >
                 + Add goal
               </button>
@@ -136,7 +140,7 @@ export function ActiveHorizonsStrip({
 
                     <div className="mt-2 h-[4px] w-full overflow-hidden rounded-full bg-[var(--bg-recessed)]">
                       <div
-                        className="h-full rounded-full"
+                        className="progress-fill-grow h-full rounded-full"
                         style={{
                           width: `${String(Math.max(goal.target_value !== null && goal.target_value > 0 ? 4 : 0, Math.round(percent)))}%`,
                           backgroundColor: domain?.color_token ?? 'var(--accent)',

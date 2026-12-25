@@ -172,10 +172,10 @@ export default function DomainDetailPage() {
               style={{ backgroundColor: domain.color_token }}
             />
             {/* Single visible h1 per breakpoint: MobileHeader owns h1 on <768px */}
-            <h1 className="hidden truncate text-[20px] leading-[28px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] md:block">
+            <h1 className="font-editorial hidden truncate text-[34px] leading-[38px] text-[var(--text-primary)] md:block">
               {domain.name}
             </h1>
-            <h2 className="truncate text-[17px] leading-[24px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] md:hidden">
+            <h2 className="font-editorial truncate text-[26px] leading-[30px] text-[var(--text-primary)] md:hidden">
               {domain.name}
             </h2>
 

@@ -1,5 +1,31 @@
 @import "./styles/tokens.css";
 
+/* Fix two-finger trackpad/wheel scroll chaining while keeping starter/tokens.css verbatim.
+   tokens.css sets overflow-x: hidden + overscroll-behavior-y: none on html, body, and #root,
+   which coerces overflow-y to auto on all three and creates nested scroll traps in Chromium. */
+html {
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior-y: none;
+}
+
+body,
+#root {
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior-y: auto;
+}
+
+@supports not (overflow-x: clip) {
+  html {
+    overflow-x: hidden;
+  }
+  body,
+  #root {
+    overflow-x: visible;
+  }
+}
+
 /* AA-compliant text tokens derived alongside verbatim starter/tokens.css */
 :root,
 [data-theme="dark"] {

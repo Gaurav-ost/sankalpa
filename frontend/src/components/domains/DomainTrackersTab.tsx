@@ -11,6 +11,7 @@ import type { Domain, MetricType, TargetPeriod, Tracker, TrackerEntry } from '..
 import { TrackerModal } from '../modals/TrackerModal';
 import { WidgetError } from '../pulse/WidgetError';
 import { EmptyState } from '../ui/EmptyState';
+import { SparkleBurst } from '../ui/SparkleBurst';
 
 type ProgressWindow = '7d' | '30d';
 
@@ -177,6 +178,7 @@ function TrackerCard({
   const [noteVal, setNoteVal] = useState('');
   const [showAllRecent, setShowAllRecent] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logBurstKey, setLogBurstKey] = useState(0);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -254,8 +256,11 @@ function TrackerCard({
       ? Math.min(100, Math.max(0, (currentValue / tracker.target_value) * 100))
       : 0;
 
-  const submitEntry = (value: number): void => {
+  const submitEntry = (value: number, celebrate = true): void => {
     const trimmedNote = noteVal.trim();
+    if (celebrate) {
+      setLogBurstKey((prev) => prev + 1);
+    }
     onLog(value, trimmedNote.length > 0 ? trimmedNote : null);
     setInputVal('');
     setNoteVal('');
@@ -272,7 +277,7 @@ function TrackerCard({
   const recentSlice = showAllRecent ? entries.slice(0, 14) : entries.slice(0, 3);
 
   return (
-    <article className="flex flex-col gap-4 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:p-6">
+    <article className="editorial-card editorial-card-lift stagger-enter flex flex-col gap-4 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:p-6">
       {/* Header row */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
@@ -377,7 +382,7 @@ function TrackerCard({
             aria-valuenow={Math.round(targetPct)}
           >
             <div
-              className="h-full rounded-full transition-[width] duration-[150ms] ease-[var(--ease-crisp)]"
+              className="progress-fill-grow h-full rounded-full transition-[width] duration-[150ms] ease-[var(--ease-crisp)]"
               style={{
                 width: `${String(targetPct)}%`,
                 backgroundColor: domain.color_token,
@@ -427,13 +432,14 @@ function TrackerCard({
                 key={bucket.day}
                 title={label}
                 className={[
-                  'min-h-[3px] flex-1',
+                  'spark-bar-grow min-h-[3px] flex-1',
                   progressWindow === '7d' ? 'rounded-t-[2px]' : 'rounded-t-[1px]',
                 ].join(' ')}
                 style={{
                   height: isActive ? `${String(heightPct)}%` : '3px',
                   backgroundColor: isActive ? domain.color_token : 'var(--bg-recessed)',
                   opacity: isActive ? (isToday ? 1 : 0.85) : 1,
+                  animationDelay: `${String(Math.min(index * 16, 280))}ms`,
                 }}
               />
             );
@@ -449,19 +455,20 @@ function TrackerCard({
               type="button"
               disabled={isLogging}
               onClick={() => {
-                submitEntry(1);
+                submitEntry(1, true);
               }}
-              className="hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--accent-soft)] px-3 text-[13px] leading-[18px] font-medium text-[var(--accent-text)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] disabled:opacity-50 md:min-h-[36px]"
+              className="tactile-press hover-surface-border-focus relative inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--accent-soft)] px-3 text-[13px] leading-[18px] font-medium text-[var(--accent-text)] disabled:opacity-50 md:min-h-[36px]"
             >
-              Done
+              <SparkleBurst burstKey={logBurstKey} size={42} />
+              <span>Done</span>
             </button>
             <button
               type="button"
               disabled={isLogging}
               onClick={() => {
-                submitEntry(0);
+                submitEntry(0, false);
               }}
-              className="hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[13px] leading-[18px] font-medium text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:text-[var(--text-primary)] disabled:opacity-50 md:min-h-[36px]"
+              className="tactile-press hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[13px] leading-[18px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50 md:min-h-[36px]"
             >
               Missed
             </button>
@@ -525,9 +532,10 @@ function TrackerCard({
               <button
                 type="submit"
                 disabled={isLogging || inputVal.trim().length === 0}
-                className="hover-surface-border-focus inline-flex h-[44px] shrink-0 cursor-pointer items-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] disabled:opacity-50 md:h-9"
+                className="tactile-press hover-surface-border-focus relative inline-flex h-[44px] shrink-0 cursor-pointer items-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] disabled:opacity-50 md:h-9"
               >
-                Log
+                <SparkleBurst burstKey={logBurstKey} size={42} />
+                <span>Log</span>
               </button>
             </div>
           </form>
@@ -695,6 +703,7 @@ export function DomainTrackersTab({ domain, todayStr, timeZone }: DomainTrackers
         </div>
       ) : trackers.length === 0 ? (
         <EmptyState
+          art="trackers"
           message="No trackers yet"
           action={
             <button

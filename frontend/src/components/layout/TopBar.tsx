@@ -56,7 +56,7 @@ export function TopBar({
           type="button"
           onClick={onOpenQuickAdd}
           title="Add item (N)"
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[var(--accent-button)] px-3 text-[13px] leading-[18px] font-medium text-[var(--accent-on-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--accent-button-hover)]"
+          className="tactile-press inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[var(--accent-button)] px-3 text-[13px] leading-[18px] font-medium text-[var(--accent-on-primary)] hover:bg-[var(--accent-button-hover)]"
         >
           <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
           <span>Add</span>
@@ -76,7 +76,7 @@ export function TopBar({
               ? `AI quota cooling down (${String(aiCooldownSecs)}s)`
               : 'Voice command (Ctrl/Cmd+K or Space)'
           }
-          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="tactile-press inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Mic size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>

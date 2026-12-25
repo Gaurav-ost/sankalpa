@@ -8,8 +8,11 @@ import { HorizonMilestoneBars } from '../components/pulse/HorizonMilestoneBars';
 import { MomentumStrip } from '../components/pulse/MomentumStrip';
 import { TimeSplitBar } from '../components/pulse/TimeSplitBar';
 import { WidgetError } from '../components/pulse/WidgetError';
+import { TimeOfDayHeader } from '../components/ui/TimeOfDayHeader';
 import { useAllDomainTrackers, useDomains, usePulse } from '../hooks/usePulseData';
 import { useSlowServerNotice } from '../hooks/useSlowServerNotice';
+import { useSettings } from '../hooks/useTodayData';
+import { formatHours } from '../lib/format';
 import type { ShellOutletContext } from '../lib/shellContext';
 
 function parseConsistencyScope(value: string): PulseScopeParams {
@@ -32,12 +35,35 @@ export default function PulsePage() {
   const pulseQuery = usePulse(scope);
   const { refetch: reloadPulse } = pulseQuery;
   const domainsQuery = useDomains(false);
+  const settingsQuery = useSettings();
+  const timeZone = settingsQuery.data?.timezone ?? 'Asia/Kolkata';
   const activeDomains = domainsQuery.data ?? [];
   const trackersQuery = useAllDomainTrackers(activeDomains);
   const isSlowServer = useSlowServerNotice();
 
   const pulse = pulseQuery.data;
   const blindSpots = pulse?.momentum.blind_spot_count ?? 0;
+
+  const headerSubtitle = useMemo(() => {
+    if (pulse === undefined) {
+      return 'Loading your weekly momentum and domain rhythm…';
+    }
+    const focusMins = pulse.momentum.focus_mins_this_week;
+    const done = pulse.momentum.tasks_done_this_week;
+    const planned = pulse.momentum.tasks_planned_this_week;
+    if (focusMins === 0 && planned === 0) {
+      return 'A quiet slate for your week — log a session or add a task to bring Pulse to life.';
+    }
+    const parts: string[] = [];
+    if (focusMins > 0) parts.push(`${formatHours(focusMins)} focused this week`);
+    if (planned > 0) parts.push(`${String(done)} of ${String(planned)} tasks done`);
+    if (blindSpots > 0) {
+      parts.push(`${String(blindSpots)} ${blindSpots === 1 ? 'domain' : 'domains'} quiet 4+ days`);
+    } else if (pulse.domain_health.length > 0) {
+      parts.push('all domains active');
+    }
+    return parts.join(' · ');
+  }, [pulse, blindSpots]);
 
   const isFreshInstall =
     pulse !== undefined &&
@@ -67,9 +93,11 @@ export default function PulsePage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="hidden text-[20px] leading-[28px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] md:block">
-        Pulse
-      </h1>
+      <TimeOfDayHeader
+        timeZone={timeZone}
+        eyebrow="Your Pulse"
+        subtitle={headerSubtitle}
+      />
 
       {isSlowServer ? (
         <div
@@ -98,13 +126,13 @@ export default function PulsePage() {
           />
 
           {isFreshInstall ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-hairline)] py-3">
+            <div className="stagger-enter stagger-2 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-hairline)] py-3">
               <p className="text-[13px] leading-[18px] text-[var(--text-secondary)]">
                 Your Pulse fills in as you log time, tasks, and check-ins.
               </p>
               <Link
                 to="/today"
-                className="hover-surface-border-focus inline-flex min-h-[44px] shrink-0 items-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)]"
+                className="tactile-press hover-surface-border-focus inline-flex min-h-[44px] shrink-0 items-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)]"
               >
                 Open Today
               </Link>

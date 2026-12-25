@@ -14,6 +14,8 @@ import { useSwipe } from '../../hooks/useSwipe';
 import { formatShortDate } from '../../lib/format';
 import type { Domain, Task, TaskPriority } from '../../types/api';
 import { WidgetError } from '../pulse/WidgetError';
+import { EmptyStateArt } from '../ui/EmptyStateArt';
+import { SparkleBurst } from '../ui/SparkleBurst';
 
 const PRIORITY_RANK: Readonly<Record<TaskPriority, number>> = {
   high: 0,
@@ -65,6 +67,14 @@ function TaskRow({
 }: TaskRowProps) {
   const isDone = task.status === 'done';
   const isOverdue = !isDone && task.due_date !== null && task.due_date < todayStr;
+  const [burstKey, setBurstKey] = useState(0);
+
+  const handleToggleClick = (): void => {
+    if (!isDone) {
+      setBurstKey((prev) => prev + 1);
+    }
+    onToggle(task);
+  };
 
   const swipe = useSwipe({
     enabled: true,
@@ -134,11 +144,10 @@ function TaskRow({
           role="checkbox"
           aria-checked={isDone}
           aria-label={isDone ? `Mark "${task.title}" incomplete` : `Complete "${task.title}"`}
-          onClick={() => {
-            onToggle(task);
-          }}
-          className="flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full"
+          onClick={handleToggleClick}
+          className="tactile-press relative flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full"
         >
+          <SparkleBurst burstKey={burstKey} size={44} />
           <span
             className="flex h-[20px] w-[20px] items-center justify-center rounded-full border transition-colors duration-[120ms] ease-[var(--ease-crisp)]"
             style={{
@@ -337,7 +346,7 @@ export function TodayTasksList({
   return (
     <section
       aria-labelledby="today-tasks-heading"
-      className="flex flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)]"
+      className="editorial-card stagger-enter stagger-2 flex flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)]"
     >
       <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
@@ -386,6 +395,7 @@ export function TodayTasksList({
         </div>
       ) : sorted.length === 0 ? (
         <div className="flex flex-col items-start gap-3 p-4 md:p-6">
+          <EmptyStateArt variant="tasks" />
           <p className="text-[14px] leading-[20px] text-[var(--text-secondary)]">
             Nothing planned for today
           </p>
@@ -393,7 +403,7 @@ export function TodayTasksList({
             <button
               type="button"
               onClick={onAddTask}
-              className="hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] md:min-h-[36px]"
+              className="tactile-press hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] md:min-h-[36px]"
             >
               <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>Add task</span>
@@ -402,7 +412,7 @@ export function TodayTasksList({
               type="button"
               onClick={onMicStub}
               aria-label="Add task by voice"
-              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)] md:min-h-[36px] md:min-w-[36px]"
+              className="tactile-press inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)] md:min-h-[36px] md:min-w-[36px]"
             >
               <Mic size={15} strokeWidth={1.75} aria-hidden="true" />
             </button>

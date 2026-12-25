@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { formatDaysLeft, formatPercent } from '../../lib/format';
 import type { HorizonGoalProgress } from '../../types/api';
+import { EmptyStateArt } from '../ui/EmptyStateArt';
 
 const INITIAL_VISIBLE = 4;
 
@@ -17,7 +18,7 @@ export function HorizonMilestoneBars({ horizons, onAddGoalStub }: HorizonMilesto
     return (
       <section
         aria-labelledby="pulse-horizons-heading"
-        className="hidden flex-col justify-between rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:flex md:p-6"
+        className="editorial-card stagger-enter stagger-5 hidden flex-col justify-between rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:flex md:p-6"
       >
         <h2
           id="pulse-horizons-heading"
@@ -26,13 +27,14 @@ export function HorizonMilestoneBars({ horizons, onAddGoalStub }: HorizonMilesto
           Horizon Milestones
         </h2>
         <div className="mt-4 flex flex-col items-start gap-3">
+          <EmptyStateArt variant="horizon" />
           <p className="text-[14px] leading-[20px] text-[var(--text-secondary)]">
             No long-term targets yet
           </p>
           <button
             type="button"
             onClick={onAddGoalStub}
-            className="hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)]"
+            className="tactile-press hover-surface-border-focus inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 text-[13px] leading-[18px] font-medium text-[var(--text-primary)]"
           >
             <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
             <span>Add long-term target</span>
@@ -48,7 +50,7 @@ export function HorizonMilestoneBars({ horizons, onAddGoalStub }: HorizonMilesto
   return (
     <section
       aria-labelledby="pulse-horizons-heading"
-      className="flex flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:p-6"
+      className="editorial-card stagger-enter stagger-5 flex flex-col rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] p-4 md:p-6"
     >
       <h2
         id="pulse-horizons-heading"
@@ -101,7 +103,7 @@ export function HorizonMilestoneBars({ horizons, onAddGoalStub }: HorizonMilesto
                 aria-valuenow={Math.round(clamped)}
               >
                 <div
-                  className="h-full rounded-full transition-[width] duration-[150ms] ease-[var(--ease-crisp)]"
+                  className="progress-fill-grow h-full rounded-full transition-[width] duration-[150ms] ease-[var(--ease-crisp)]"
                   style={{
                     width: `${String(clamped)}%`,
                     backgroundColor: goal.color_token,
