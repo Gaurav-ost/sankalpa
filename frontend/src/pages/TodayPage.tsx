@@ -63,7 +63,7 @@ function loadHorizonsCollapsed(): boolean {
 }
 
 export default function TodayPage() {
-  const { openQuickAdd, notifyStub } = useOutletContext<ShellOutletContext>();
+  const { openQuickAdd, openAiCommand } = useOutletContext<ShellOutletContext>();
   const tier = useViewportTier();
   const { status: timerStatus } = useFocusTimer();
 
@@ -220,7 +220,7 @@ export default function TodayPage() {
         openQuickAdd('task');
       }}
       onMicStub={() => {
-        notifyStub('Voice capture arrives in the AI phase.');
+        openAiCommand({ mode: 'voice' });
       }}
     />
   );

@@ -221,8 +221,12 @@ async function request<T>(
           signal: attemptControl.signal,
         };
         if (body !== undefined) {
-          headers['Content-Type'] = 'application/json';
-          init.body = JSON.stringify(body);
+          if (body instanceof FormData) {
+            init.body = body;
+          } else {
+            headers['Content-Type'] = 'application/json';
+            init.body = JSON.stringify(body);
+          }
         }
 
         const response = await fetch(url, init);
@@ -301,6 +305,14 @@ export function apiGet<T>(path: string, options?: RequestOptions): Promise<T> {
 
 export function apiPost<T>(path: string, body?: unknown, options?: RequestOptions): Promise<T> {
   return request<T>('POST', path, body, options);
+}
+
+export function apiPostForm<T>(
+  path: string,
+  formData: FormData,
+  options?: RequestOptions,
+): Promise<T> {
+  return request<T>('POST', path, formData, options);
 }
 
 export function apiPatch<T>(path: string, body?: unknown, options?: RequestOptions): Promise<T> {

@@ -18,6 +18,8 @@ from app import db
 from app.config import get_settings
 from app.errors import AppError, error_response, map_http_status_to_code
 from app.routers import (
+    actions,
+    ai,
     checkins,
     domains,
     export,
@@ -142,7 +144,7 @@ def create_app() -> FastAPI:
         return error_response(500, "internal_error", "Internal server error", None)
 
     # ------------------------------------------------------------------
-    # Routers (Phase 1: CRUD + Pulse + Trash + Export; AI added Phase 5)
+    # Routers (Phase 1: CRUD + Pulse + Trash + Export; Phase 5: AI + Actions)
     # ------------------------------------------------------------------
     app.include_router(health.router)
     app.include_router(settings_router.router)
@@ -155,6 +157,8 @@ def create_app() -> FastAPI:
     app.include_router(sessions.router)
     app.include_router(pipeline.router)
     app.include_router(checkins.router)
+    app.include_router(ai.router)
+    app.include_router(actions.router)
     app.include_router(trash.router)
     app.include_router(export.router)
 

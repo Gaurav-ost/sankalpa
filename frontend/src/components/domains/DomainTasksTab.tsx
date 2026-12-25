@@ -2,6 +2,7 @@ import {
   ArrowUpDown,
   CalendarArrowUp,
   Check,
+  Mic,
   MoreVertical,
   Pencil,
   Play,
@@ -10,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type SubmitEvent } from 'react';
+import { useAiCommand } from '../../hooks/aiCommandContext';
 import { useFocusTimer } from '../../hooks/focusTimerContext';
 import { useDomainTaskMutations, useDomainTasks } from '../../hooks/useDomainData';
 import { useSwipe } from '../../hooks/useSwipe';
@@ -422,6 +424,7 @@ interface DomainTasksTabProps {
 
 export function DomainTasksTab({ domain, domains, goals, todayStr }: DomainTasksTabProps) {
   const { start: startTimer } = useFocusTimer();
+  const { openCommand, cooldownRemainingSecs } = useAiCommand();
   const tasksQuery = useDomainTasks(domain.id);
   const mutations = useDomainTaskMutations(domain.id, todayStr);
 
@@ -525,7 +528,7 @@ export function DomainTasksTab({ domain, domains, goals, todayStr }: DomainTasks
           className="h-[44px] w-full min-w-0 shrink-0 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[14px] leading-[20px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)] focus:outline-none sm:flex-1 sm:shrink md:h-9"
         />
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
           <select
             id="domain-quick-task-priority"
             name="domain_quick_task_priority"
@@ -559,6 +562,19 @@ export function DomainTasksTab({ domain, domains, goals, todayStr }: DomainTasks
             className="hover-surface-border-focus inline-flex h-[44px] shrink-0 cursor-pointer items-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[13px] leading-[18px] font-medium text-[var(--text-primary)] md:h-9"
           >
             Details
+          </button>
+
+          <button
+            type="button"
+            disabled={cooldownRemainingSecs > 0}
+            onClick={() => {
+              openCommand({ mode: 'voice', contextHint: domain.name });
+            }}
+            aria-label={`Voice command for ${domain.name}`}
+            title={`Voice command (${domain.name})`}
+            className="inline-flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)] disabled:opacity-50 md:h-9 md:w-9"
+          >
+            <Mic size={15} strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </form>

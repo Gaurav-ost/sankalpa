@@ -1,6 +1,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { AiCommandProvider } from '../ai/AiCommandProvider';
 import { QuickAddModal } from '../modals/QuickAddModal';
+import { useAiCommand } from '../../hooks/aiCommandContext';
 import { FocusTimerProvider } from '../../hooks/FocusTimerProvider';
 import { useToast } from '../../hooks/toastContext';
 import { useDomains, usePulse } from '../../hooks/usePulseData';
@@ -34,6 +36,7 @@ function AppShellInner() {
   const { pathname } = useLocation();
   const theme = useTheme();
   const { showToast } = useToast();
+  const { openCommand, cooldownRemainingSecs } = useAiCommand();
   const domainsQuery = useDomains(false);
   const { refetch: reloadDomains } = domainsQuery;
   const pulseQuery = usePulse({});
@@ -84,9 +87,13 @@ function AppShellInner() {
     [showToast],
   );
 
-  const handleMicStub = useCallback((): void => {
-    notifyStub('Voice capture arrives in the AI phase.');
-  }, [notifyStub]);
+  const handleOpenVoice = useCallback((): void => {
+    openCommand({ mode: 'voice' });
+  }, [openCommand]);
+
+  const handleOpenTextCommand = useCallback((): void => {
+    openCommand({ mode: 'text' });
+  }, [openCommand]);
 
   // Global shortcut: N opens Quick-Add when not typing in a field or dialog
   useEffect(() => {
@@ -112,6 +119,7 @@ function AppShellInner() {
     toggleTheme: theme.toggleTheme,
     setAccent: theme.setAccent,
     openQuickAdd,
+    openAiCommand: openCommand,
     notifyStub,
   };
 
@@ -141,7 +149,8 @@ function AppShellInner() {
             onOpenQuickAdd={() => {
               openQuickAdd('task');
             }}
-            onMicStub={handleMicStub}
+            onOpenVoice={handleOpenVoice}
+            aiCooldownSecs={cooldownRemainingSecs}
           />
           <MobileHeader
             title={getPageTitle(pathname)}
@@ -163,7 +172,11 @@ function AppShellInner() {
           </main>
         </div>
 
-        <FloatingMicButton onMicStub={handleMicStub} />
+        <FloatingMicButton
+          cooldownRemainingSecs={cooldownRemainingSecs}
+          onTapVoice={handleOpenVoice}
+          onLongPressText={handleOpenTextCommand}
+        />
         <MobileBottomNav />
 
         <QuickAddModal
@@ -182,7 +195,9 @@ function AppShellInner() {
 export function AppShell() {
   return (
     <ToastProvider>
-      <AppShellInner />
+      <AiCommandProvider>
+        <AppShellInner />
+      </AiCommandProvider>
     </ToastProvider>
   );
 }

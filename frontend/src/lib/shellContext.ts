@@ -1,3 +1,4 @@
+import type { OpenAiCommandOptions } from '../hooks/aiCommandContext';
 import type {
   AccentPreference,
   QuickAddEntity,
@@ -13,5 +14,6 @@ export interface ShellOutletContext {
   readonly toggleTheme: () => void;
   readonly setAccent: (accent: AccentPreference) => void;
   readonly openQuickAdd: (initialEntity?: QuickAddEntity) => void;
+  readonly openAiCommand: (options?: OpenAiCommandOptions) => void;
   readonly notifyStub: (message: string) => void;
 }

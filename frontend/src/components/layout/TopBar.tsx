@@ -8,18 +8,20 @@ interface TopBarProps {
   readonly resolvedTheme: ResolvedTheme;
   readonly todayFocusMins: number;
   readonly semesterPillText: string | null;
+  readonly aiCooldownSecs: number;
   readonly onToggleTheme: () => void;
   readonly onOpenQuickAdd: () => void;
-  readonly onMicStub: () => void;
+  readonly onOpenVoice: () => void;
 }
 
 export function TopBar({
   resolvedTheme,
   todayFocusMins,
   semesterPillText,
+  aiCooldownSecs,
   onToggleTheme,
   onOpenQuickAdd,
-  onMicStub,
+  onOpenVoice,
 }: TopBarProps) {
   const formattedDate = format(new Date(), 'EEE, MMM d');
   const nextThemeLabel = resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
@@ -62,10 +64,19 @@ export function TopBar({
 
         <button
           type="button"
-          onClick={onMicStub}
-          aria-label="Voice command"
-          title="Voice command"
-          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)]"
+          onClick={onOpenVoice}
+          disabled={aiCooldownSecs > 0}
+          aria-label={
+            aiCooldownSecs > 0
+              ? `Voice command cooling down (${String(aiCooldownSecs)} seconds)`
+              : 'Voice command'
+          }
+          title={
+            aiCooldownSecs > 0
+              ? `AI quota cooling down (${String(aiCooldownSecs)}s)`
+              : 'Voice command (Ctrl/Cmd+K or Space)'
+          }
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Mic size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
