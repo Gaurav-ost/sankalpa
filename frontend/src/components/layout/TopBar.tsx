@@ -1,11 +1,13 @@
 import { format } from 'date-fns';
 import { Mic, Moon, Plus, Sun } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { ResolvedTheme } from '../../lib/constants';
 import { formatHours } from '../../lib/format';
 
 interface TopBarProps {
   readonly resolvedTheme: ResolvedTheme;
   readonly todayFocusMins: number;
+  readonly semesterPillText: string | null;
   readonly onToggleTheme: () => void;
   readonly onOpenQuickAdd: () => void;
   readonly onMicStub: () => void;
@@ -14,6 +16,7 @@ interface TopBarProps {
 export function TopBar({
   resolvedTheme,
   todayFocusMins,
+  semesterPillText,
   onToggleTheme,
   onOpenQuickAdd,
   onMicStub,
@@ -27,12 +30,15 @@ export function TopBar({
         <span className="tnum whitespace-nowrap text-[13px] leading-[18px] font-medium text-[var(--text-primary)]">
           {formattedDate}
         </span>
-        <span
-          title="Semester countdown appears once term dates are configured"
-          className="inline-flex h-7 items-center whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[12px] leading-[16px] font-medium text-[var(--text-secondary)]"
-        >
-          Semester unset
-        </span>
+        {semesterPillText !== null ? (
+          <Link
+            to="/schedule"
+            title="View semester schedule and countdown"
+            className="tnum inline-flex h-7 items-center whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[12px] leading-[16px] font-medium text-[var(--text-secondary)] transition-colors duration-[120ms] ease-[var(--ease-crisp)] hover:text-[var(--text-primary)]"
+          >
+            {semesterPillText}
+          </Link>
+        ) : null}
         {todayFocusMins > 0 ? (
           <span
             aria-label="Today's focus time"

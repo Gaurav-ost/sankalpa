@@ -194,3 +194,88 @@ export function hexToRgba(hex: string, alpha: number): string {
   const b = Number.parseInt(cleaned.slice(4, 6), 16);
   return `rgba(${String(r)}, ${String(g)}, ${String(b)}, ${String(alpha)})`;
 }
+
+export function isValidHHMM(value: string): boolean {
+  return /^([01]\d|2[0-3]):([0-5]\d)$/.test(value.trim());
+}
+
+export interface SemesterProgress {
+  readonly currentWeek: number;
+  readonly totalWeeks: number;
+  readonly daysLeft: number;
+  readonly percentComplete: number;
+  readonly hasStarted: boolean;
+  readonly hasEnded: boolean;
+}
+
+export function getSemesterProgress(
+  startDateStr: string | null,
+  examDateStr: string | null,
+  todayStr: string,
+): SemesterProgress | null {
+  if (startDateStr === null || examDateStr === null) return null;
+  const start = parseISO(startDateStr);
+  const exam = parseISO(examDateStr);
+  const today = parseISO(todayStr);
+  if (!isValid(start) || !isValid(exam) || !isValid(today)) return null;
+
+  const totalDays = differenceInCalendarDays(exam, start);
+  if (totalDays <= 0) return null;
+
+  const elapsedDays = differenceInCalendarDays(today, start);
+  const daysLeft = differenceInCalendarDays(exam, today);
+  const totalWeeks = Math.max(1, Math.ceil(totalDays / 7));
+  const rawWeek = Math.floor(elapsedDays / 7) + 1;
+  const currentWeek = Math.max(1, Math.min(totalWeeks, rawWeek));
+  const percentComplete = Math.max(0, Math.min(100, (elapsedDays / totalDays) * 100));
+
+  return {
+    currentWeek,
+    totalWeeks,
+    daysLeft,
+    percentComplete,
+    hasStarted: elapsedDays >= 0,
+    hasEnded: daysLeft < 0,
+  };
+}
+
+export interface WeekDayInfo {
+  readonly dateStr: string;
+  readonly pgDow: number;
+  readonly shortLabel: string;
+  readonly dayNum: string;
+  readonly isToday: boolean;
+}
+
+const PG_DOW_SHORT: Readonly<Record<number, string>> = {
+  0: 'Sun',
+  1: 'Mon',
+  2: 'Tue',
+  3: 'Wed',
+  4: 'Thu',
+  5: 'Fri',
+  6: 'Sat',
+};
+
+export function getCurrentWeekDaysMonSun(todayStr: string): WeekDayInfo[] {
+  const today = parseISO(todayStr);
+  if (!isValid(today)) return [];
+  const jsDow = today.getDay(); // 0=Sun..6=Sat
+  const offsetFromMon = (jsDow + 6) % 7;
+  const monday = addDays(today, -offsetFromMon);
+
+  const days: WeekDayInfo[] = [];
+  for (let i = 0; i < 7; i += 1) {
+    const d = addDays(monday, i);
+    const dateStr = format(d, 'yyyy-MM-dd');
+    const pgDow = d.getDay();
+    days.push({
+      dateStr,
+      pgDow,
+      shortLabel: PG_DOW_SHORT[pgDow] ?? 'Day',
+      dayNum: format(d, 'd'),
+      isToday: dateStr === todayStr,
+    });
+  }
+  return days;
+}

@@ -2,6 +2,8 @@ import { ArrowLeft, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DomainHorizonsTab } from '../components/domains/DomainHorizonsTab';
+import { DomainPipelineTab } from '../components/domains/DomainPipelineTab';
+import { DomainSyllabusTab } from '../components/domains/DomainSyllabusTab';
 import { DomainTasksTab } from '../components/domains/DomainTasksTab';
 import { DomainTrackersTab } from '../components/domains/DomainTrackersTab';
 import { DomainModal } from '../components/modals/DomainModal';
@@ -63,8 +65,7 @@ export default function DomainDetailPage() {
     (domain.has_pipeline || (pipelineQuery.data?.length ?? 0) > 0);
 
   const requestedTab = parseTab(searchParams.get('tab'));
-  const activeTab: DomainTab =
-    requestedTab === 'pipeline' && !showPipelineTab ? 'tasks' : requestedTab;
+  const activeTab: DomainTab = requestedTab;
 
   const setActiveTab = (tab: DomainTab): void => {
     const next = new URLSearchParams(searchParams);
@@ -307,9 +308,26 @@ export default function DomainDetailPage() {
             todayStr={todayStr}
           />
         ) : activeTab === 'syllabus' ? (
-          <EmptyState message="Syllabus board arrives in Phase 4B." />
+          <DomainSyllabusTab domain={domain} todayStr={todayStr} />
         ) : (
-          <EmptyState message="Pipeline board arrives in Phase 4B." />
+          <DomainPipelineTab
+            domain={domain}
+            items={pipelineQuery.data ?? []}
+            isLoading={pipelineQuery.isLoading}
+            isError={pipelineQuery.isError}
+            errorMessage={pipelineQuery.error?.message}
+            onRetry={() => {
+              void pipelineQuery.refetch();
+            }}
+            onEnablePipeline={() => {
+              mutations.updateDomain.mutate({
+                domainId: domain.id,
+                input: { has_pipeline: true },
+              });
+            }}
+            isEnablingPipeline={mutations.updateDomain.isPending}
+            todayStr={todayStr}
+          />
         )}
       </div>
 

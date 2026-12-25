@@ -5,7 +5,9 @@ import { FocusTimerProvider } from '../../hooks/FocusTimerProvider';
 import { useToast } from '../../hooks/toastContext';
 import { useDomains, usePulse } from '../../hooks/usePulseData';
 import { useTheme } from '../../hooks/useTheme';
+import { useSettings } from '../../hooks/useTodayData';
 import type { QuickAddEntity } from '../../lib/constants';
+import { getSemesterProgress, getTodayStr } from '../../lib/date';
 import { getPageTitle } from '../../lib/navigation';
 import type { ShellOutletContext } from '../../lib/shellContext';
 import { ToastProvider } from '../ui/ToastProvider';
@@ -35,6 +37,7 @@ function AppShellInner() {
   const domainsQuery = useDomains(false);
   const { refetch: reloadDomains } = domainsQuery;
   const pulseQuery = usePulse({});
+  const settingsQuery = useSettings();
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickAddEntity, setQuickAddEntity] = useState<QuickAddEntity>('task');
 
@@ -55,6 +58,19 @@ function AppShellInner() {
     const segments = pulseQuery.data?.time_split_today ?? [];
     return segments.reduce((sum, segment) => sum + segment.focus_mins, 0);
   }, [pulseQuery.data?.time_split_today]);
+
+  const semesterPillText = useMemo(() => {
+    const settings = settingsQuery.data;
+    if (settings === undefined) return null;
+    const todayStr = getTodayStr(settings.timezone);
+    const progress = getSemesterProgress(
+      settings.semester_start_date,
+      settings.semester_exam_date,
+      todayStr,
+    );
+    if (progress === null) return null;
+    return `Week ${String(progress.currentWeek)} of ${String(progress.totalWeeks)}`;
+  }, [settingsQuery.data]);
 
   const openQuickAdd = useCallback((initialEntity: QuickAddEntity = 'task'): void => {
     setQuickAddEntity(initialEntity);
@@ -120,6 +136,7 @@ function AppShellInner() {
           <TopBar
             resolvedTheme={theme.resolvedTheme}
             todayFocusMins={todayFocusMins}
+            semesterPillText={semesterPillText}
             onToggleTheme={theme.toggleTheme}
             onOpenQuickAdd={() => {
               openQuickAdd('task');
