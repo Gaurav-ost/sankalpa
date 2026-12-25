@@ -1,31 +1,50 @@
 import { X } from 'lucide-react';
 import { useEffect, useState, type SubmitEvent } from 'react';
-import type { TaskUpdateInput } from '../../api/tasks';
-import type { Domain, Task, TaskHorizon, TaskPriority } from '../../types/api';
+import type { TaskCreateInput, TaskUpdateInput } from '../../api/tasks';
+import type { Domain, Goal, Task, TaskHorizon, TaskPriority, TaskStatus } from '../../types/api';
 
 interface TaskEditModalProps {
-  readonly task: Task;
+  readonly task: Task | null;
   readonly domains: readonly Domain[];
+  readonly goals?: readonly Goal[] | undefined;
+  readonly defaultDomainId?: string | undefined;
+  readonly showStatus?: boolean | undefined;
   readonly isSaving: boolean;
   readonly onClose: () => void;
   readonly onSave: (taskId: string, input: TaskUpdateInput) => Promise<void>;
+  readonly onCreate?: ((input: TaskCreateInput) => Promise<void>) | undefined;
 }
 
-export function TaskEditModal({ task, domains, isSaving, onClose, onSave }: TaskEditModalProps) {
-  const [title, setTitle] = useState(task.title);
-  const [domainId, setDomainId] = useState(task.domain_id);
-  const [priority, setPriority] = useState<TaskPriority>(task.priority);
-  const [horizon, setHorizon] = useState<TaskHorizon>(task.horizon);
-  const [dueDate, setDueDate] = useState(task.due_date ?? '');
-  const [estimatedMins, setEstimatedMins] = useState(
-    task.estimated_mins !== null ? String(task.estimated_mins) : '',
+export function TaskEditModal({
+  task,
+  domains,
+  goals,
+  defaultDomainId,
+  showStatus = false,
+  isSaving,
+  onClose,
+  onSave,
+  onCreate,
+}: TaskEditModalProps) {
+  const isEditing = task !== null;
+  const [title, setTitle] = useState(task?.title ?? '');
+  const [domainId, setDomainId] = useState(
+    task?.domain_id ?? defaultDomainId ?? domains[0]?.id ?? '',
   );
-  const [notes, setNotes] = useState(task.notes ?? '');
+  const [status, setStatus] = useState<TaskStatus>(task?.status ?? 'todo');
+  const [priority, setPriority] = useState<TaskPriority>(task?.priority ?? 'medium');
+  const [horizon, setHorizon] = useState<TaskHorizon>(task?.horizon ?? 'today');
+  const [dueDate, setDueDate] = useState(task?.due_date ?? '');
+  const [goalId, setGoalId] = useState(task?.goal_id ?? '');
+  const [estimatedMins, setEstimatedMins] = useState(
+    task !== null && task.estimated_mins !== null ? String(task.estimated_mins) : '',
+  );
+  const [notes, setNotes] = useState(task?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isSaving) {
         event.stopPropagation();
         onClose();
       }
@@ -34,7 +53,7 @@ export function TaskEditModal({ task, domains, isSaving, onClose, onSave }: Task
     return () => {
       window.removeEventListener('keydown', handleKey);
     };
-  }, [onClose]);
+  }, [isSaving, onClose]);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -50,7 +69,7 @@ export function TaskEditModal({ task, domains, isSaving, onClose, onSave }: Task
     }
     setError(null);
 
-    void onSave(task.id, {
+    const common = {
       title: trimmed,
       domain_id: domainId,
       priority,
@@ -58,11 +77,23 @@ export function TaskEditModal({ task, domains, isSaving, onClose, onSave }: Task
       due_date: dueDate.trim().length > 0 ? dueDate.trim() : null,
       estimated_mins: parsedEst !== null ? Math.round(parsedEst) : null,
       notes: notes.trim().length > 0 ? notes.trim() : null,
-    }).then(() => {
-      onClose();
-    }).catch((err: unknown) => {
-      setError(err instanceof Error ? err.message : 'Unable to save task');
-    });
+      ...(goals !== undefined ? { goal_id: goalId.length > 0 ? goalId : null } : {}),
+      ...(showStatus ? { status } : {}),
+    };
+
+    const request = isEditing
+      ? onSave(task.id, common)
+      : onCreate !== undefined
+        ? onCreate(common)
+        : Promise.reject(new Error('Task create handler missing'));
+
+    void request
+      .then(() => {
+        onClose();
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Unable to save task');
+      });
   };
 
   return (
@@ -71,7 +102,9 @@ export function TaskEditModal({ task, domains, isSaving, onClose, onSave }: Task
       role="dialog"
       aria-modal="true"
       aria-labelledby="edit-task-heading"
-      onClick={onClose}
+      onClick={() => {
+        if (!isSaving) onClose();
+      }}
     >
       <div
         className="flex h-[100dvh] max-h-[100dvh] w-full flex-col bg-[var(--bg-panel)] md:h-auto md:max-h-[90dvh] md:max-w-[520px] md:rounded-[8px] md:border md:border-[var(--border-hairline)]"
@@ -80,12 +113,15 @@ export function TaskEditModal({ task, domains, isSaving, onClose, onSave }: Task
           event.stopPropagation();
         }}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-hairline)] px-4 py-3 md:px-6">
+        <div
+          className="flex shrink-0 items-center justify-between border-b border-[var(--border-hairline)] px-4 pb-3 md:px-6 md:pt-4"
+          style={{ paddingTop: 'calc(12px + env(safe-area-inset-top, 0px))' }}
+        >
           <h2
             id="edit-task-heading"
             className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]"
           >
-            Edit task
+            {isEditing ? 'Edit task' : 'New task'}
           </h2>
           <button
             type="button"
@@ -155,6 +191,53 @@ export function TaskEditModal({ task, domains, isSaving, onClose, onSave }: Task
                 </select>
               </label>
             </div>
+
+            {showStatus || (goals !== undefined && goals.length > 0) ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {showStatus ? (
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[12px] leading-[16px] font-medium text-[var(--text-secondary)]">
+                      Status
+                    </span>
+                    <select
+                      name="edit_task_status"
+                      value={status}
+                      onChange={(e) => {
+                        setStatus(e.target.value as TaskStatus);
+                      }}
+                      className="h-[44px] w-full rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[13px] leading-[18px] text-[var(--text-primary)] focus:border-[var(--border-focus)] focus:outline-none md:h-10"
+                    >
+                      <option value="todo">To do</option>
+                      <option value="in_progress">In progress</option>
+                      <option value="done">Done</option>
+                    </select>
+                  </label>
+                ) : null}
+
+                {goals !== undefined && goals.length > 0 ? (
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[12px] leading-[16px] font-medium text-[var(--text-secondary)]">
+                      Linked goal (optional)
+                    </span>
+                    <select
+                      name="edit_task_goal_id"
+                      value={goalId}
+                      onChange={(e) => {
+                        setGoalId(e.target.value);
+                      }}
+                      className="h-[44px] w-full rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3 text-[13px] leading-[18px] text-[var(--text-primary)] focus:border-[var(--border-focus)] focus:outline-none md:h-10"
+                    >
+                      <option value="">None</option>
+                      {goals.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+              </div>
+            ) : null}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <label className="flex flex-col gap-1.5">
@@ -249,7 +332,7 @@ export function TaskEditModal({ task, domains, isSaving, onClose, onSave }: Task
               disabled={isSaving}
               className="inline-flex min-h-[44px] cursor-pointer items-center rounded-[6px] bg-[var(--accent-button)] px-4 text-[13px] leading-[18px] font-medium text-[var(--accent-on-primary)] hover:bg-[var(--accent-button-hover)] disabled:opacity-60 md:min-h-[36px]"
             >
-              {isSaving ? 'Saving…' : 'Save changes'}
+              {isSaving ? 'Saving…' : isEditing ? 'Save changes' : 'Add task'}
             </button>
           </div>
         </form>

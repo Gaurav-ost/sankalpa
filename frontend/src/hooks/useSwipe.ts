@@ -7,8 +7,8 @@ const LONG_PRESS_MS = 500;
 
 export interface UseSwipeOptions {
   readonly enabled: boolean;
-  readonly onSwipeRight: () => void;
-  readonly onSwipeLeft: () => void;
+  readonly onSwipeRight?: (() => void) | undefined;
+  readonly onSwipeLeft?: (() => void) | undefined;
   readonly onLongPress?: (() => void) | undefined;
 }
 
@@ -93,6 +93,7 @@ export function useSwipe({
       }
 
       if (longPressFiredRef.current) return;
+      if (onSwipeRight === undefined && onSwipeLeft === undefined) return;
 
       if (lockRef.current === 'none') {
         if (Math.abs(dx) < DIRECTION_LOCK_PX && Math.abs(dy) < DIRECTION_LOCK_PX) {
@@ -108,7 +109,7 @@ export function useSwipe({
       setIsDragging(true);
       setOffsetX(clamped);
     },
-    [enabled, clearLongPress],
+    [enabled, clearLongPress, onSwipeRight, onSwipeLeft],
   );
 
   const finishGesture = useCallback((): void => {
@@ -122,10 +123,10 @@ export function useSwipe({
 
     if (!enabled || longPressFiredRef.current || !wasHorizontal) return;
 
-    if (finalOffset >= SWIPE_THRESHOLD_PX) {
+    if (finalOffset >= SWIPE_THRESHOLD_PX && onSwipeRight !== undefined) {
       triggerLightHaptic();
       onSwipeRight();
-    } else if (finalOffset <= -SWIPE_THRESHOLD_PX) {
+    } else if (finalOffset <= -SWIPE_THRESHOLD_PX && onSwipeLeft !== undefined) {
       triggerLightHaptic();
       onSwipeLeft();
     }
